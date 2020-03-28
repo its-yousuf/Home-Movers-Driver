@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".activities.OTPActivity"
+    android:id="@+id/mainRL">
+
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/backFAB"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_margin="5pt"
+        app:fabSize="mini"
+        android:src="@drawable/ic_arrow_left"/>
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/codeTV"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Enter code"
+        android:layout_above="@id/otpCodePV"
+        android:layout_centerHorizontal="true"
+        android:layout_margin="5pt"
+        android:textAllCaps="true"/>
+
+    <com.chaos.view.PinView
+        android:id="@+id/otpCodePV"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_centerInParent="true"
+        style="@style/PinWidget.PinView"
+        app:itemCount="6"
+        app:itemWidth="25pt"
+        app:itemHeight="25pt"
+        app:itemRadius="2pt"
+        app:lineWidth="1pt"
+        android:inputType="number"
+        app:lineColor="@drawable/pin_selector_color"/>
+
+</RelativeLayout>

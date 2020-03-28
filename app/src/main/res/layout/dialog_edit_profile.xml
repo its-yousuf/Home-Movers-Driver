@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <RelativeLayout
+        android:id="@+id/mainRL"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/round_dialog"
+        android:layout_marginBottom="15pt"
+        android:layout_marginTop="3pt"
+        android:layout_marginLeft="3pt"
+        android:layout_marginRight="3pt"
+        android:gravity="center">
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/dialog_TitleTV"
+            android:layout_margin="5pt"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Update Profile"
+            android:textStyle="bold"
+            android:textAllCaps="true"
+            android:gravity="center"
+            style="@style/LargeTVPrimaryDark"/>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/dialog_nameTIL"
+            android:layout_below="@id/dialog_TitleTV"
+            android:layout_marginLeft="10pt"
+            android:layout_marginRight="10pt"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:endIconMode="clear_text"
+            style="@style/loginSignupTILStyle">
+            <androidx.appcompat.widget.AppCompatEditText
+                android:id="@+id/dialog_nameET"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:maxLength="12"
+                android:inputType="text"
+                style="@style/loginSignupETStyle"/>
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/dialog_numberTIL"
+            android:layout_marginLeft="10pt"
+            android:layout_marginRight="10pt"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_below="@id/dialog_nameTIL"
+            app:counterEnabled="true"
+            app:counterMaxLength="11"
+            app:endIconMode="clear_text"
+            style="@style/loginSignupTILStyle">
+            <androidx.appcompat.widget.AppCompatEditText
+                android:id="@+id/dialog_numberET"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:maxLength="11"
+                android:inputType="number"
+                style="@style/loginSignupETStyle"/>
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/dialog_cnicTIL"
+            android:layout_marginLeft="10pt"
+            android:layout_marginRight="10pt"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_below="@id/dialog_numberTIL"
+            app:counterEnabled="true"
+            app:counterMaxLength="13"
+            app:endIconMode="clear_text"
+            style="@style/loginSignupTILStyle">
+            <androidx.appcompat.widget.AppCompatEditText
+                android:id="@+id/dialog_cnicET"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:maxLength="13"
+                android:inputType="number"
+                style="@style/loginSignupETStyle"/>
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/dialog_licenseTIL"
+            android:layout_marginLeft="10pt"
+            android:layout_marginRight="10pt"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_below="@id/dialog_cnicTIL"
+            app:counterEnabled="true"
+            app:counterMaxLength="16"
+            app:endIconMode="clear_text"
+            style="@style/loginSignupTILStyle">
+            <androidx.appcompat.widget.AppCompatEditText
+                android:id="@+id/dialog_licenseET"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:maxLength="16"
+                android:inputType="number"
+                style="@style/loginSignupETStyle"/>
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/dialog_carTIL"
+            android:layout_marginLeft="10pt"
+            android:layout_marginRight="10pt"
+            android:layout_below="@id/dialog_licenseTIL"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu">
+            <androidx.appcompat.widget.AppCompatAutoCompleteTextView
+                android:id="@+id/dialog_carSP"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:cursorVisible="false"
+                android:inputType="none"/>
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/dialog_registrationTIL"
+            android:layout_marginLeft="10pt"
+            android:layout_marginRight="10pt"
+            android:layout_marginBottom="10pt"
+            android:layout_below="@id/dialog_carTIL"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:counterEnabled="true"
+            app:counterMaxLength="6"
+            app:endIconMode="clear_text"
+            style="@style/loginSignupTILStyle">
+            <androidx.appcompat.widget.AppCompatEditText
+                android:id="@+id/dialog_registrationET"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:maxLength="6"
+                android:inputType="text"
+                style="@style/loginSignupETStyle"/>
+        </com.google.android.material.textfield.TextInputLayout>
+
+    </RelativeLayout>
+
+    <androidx.appcompat.widget.AppCompatImageButton
+        android:id="@+id/dialog_closeIB"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:src="@drawable/ic_close"
+        android:tint="@color/colorAccent"
+        android:background="@drawable/close_background"
+        app:layout_anchor="@id/mainRL"
+        app:layout_anchorGravity="top|left"/>
+
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/dialog_updateBN"
+        android:layout_centerHorizontal="true"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20pt"
+        android:text="Update"
+        style="@style/LoginSignupButtonStyle"
+        app:layout_anchor="@id/mainRL"
+        app:layout_anchorGravity="bottom|center_horizontal"/>
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>
+

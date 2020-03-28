@@ -1,0 +1,373 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    tools:context=".activities.ProfileActivity"
+    android:background="@android:color/white">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <com.google.android.material.floatingactionbutton.FloatingActionButton
+                android:id="@+id/backFAB"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_margin="5pt"
+                app:fabSize="mini"
+                android:src="@drawable/ic_arrow_left"/>
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/dummyIV"
+                android:layout_width="match_parent"
+                android:layout_height="120pt"
+                android:src="@drawable/wallpaper1"
+                app:srcCompat="@drawable/wallpaper1"
+                android:scaleType="fitXY"
+                android:alpha="0.9"/>
+
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/nameTV"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignLeft="@id/dummyIV"
+                android:layout_alignBottom="@id/dummyIV"
+                android:textColor="@android:color/white"
+                android:layout_marginLeft="20pt"
+                android:layout_marginBottom="10pt"
+                android:text="name"
+                android:textStyle="bold"
+                android:textSize="30sp"
+                android:shadowColor="@android:color/black"
+                android:shadowDx="2"
+                android:shadowDy="3"
+                android:shadowRadius="2"/>
+
+            <LinearLayout
+                android:id="@+id/numberLL"
+                android:layout_below="@id/dummyIV"
+                android:paddingTop="10pt"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:weightSum="1">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical"
+                    android:gravity="right|center"
+                    android:paddingRight="5pt"
+                    android:layout_weight="0.2">
+
+                    <androidx.appcompat.widget.AppCompatImageView
+                        android:layout_width="15pt"
+                        android:layout_height="15pt"
+                        android:src="@drawable/ic_mobile"
+                        app:srcCompat="@drawable/ic_mobile"
+                        android:tint="@color/colorPrimaryDark"/>
+
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical"
+                    android:paddingLeft="5pt"
+                    android:paddingRight="5pt"
+                    android:layout_weight="0.8">
+
+                    <androidx.appcompat.widget.AppCompatTextView
+                        android:id="@+id/numberLabelTV"
+                        style="@style/LargeTVPrimaryDark"
+                        android:text="Number"
+                        android:textStyle="bold"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="3pt" />
+
+                    <androidx.appcompat.widget.AppCompatTextView
+                        android:id="@+id/numberTV"
+                        style="@style/LargeTVAccent"
+                        android:text="number"
+                        android:gravity="left"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="5pt"/>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@android:color/darker_gray"/>
+
+                </LinearLayout>
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/cnicLL"
+                android:layout_below="@id/numberLL"
+                android:paddingTop="10pt"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:weightSum="1">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical"
+                    android:gravity="right|center"
+                    android:paddingRight="5pt"
+                    android:layout_weight="0.2">
+
+                    <androidx.appcompat.widget.AppCompatImageView
+                        android:layout_width="15pt"
+                        android:layout_height="15pt"
+                        android:src="@drawable/ic_cnic"
+                        app:srcCompat="@drawable/ic_cnic"
+                        android:tint="@color/colorPrimaryDark"/>
+
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical"
+                    android:paddingLeft="5pt"
+                    android:paddingRight="5pt"
+                    android:layout_weight="0.8">
+
+                    <androidx.appcompat.widget.AppCompatTextView
+                        android:id="@+id/cnicLabelTV"
+                        style="@style/LargeTVPrimaryDark"
+                        android:text="CNIC"
+                        android:textStyle="bold"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="3pt" />
+
+                    <androidx.appcompat.widget.AppCompatTextView
+                        android:id="@+id/cnicTV"
+                        style="@style/LargeTVAccent"
+                        android:text="cnic"
+                        android:gravity="left"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="5pt"/>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@android:color/darker_gray"/>
+
+                </LinearLayout>
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/licenseLL"
+                android:layout_below="@id/cnicLL"
+                android:paddingTop="10pt"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:weightSum="1">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical"
+                    android:gravity="right|center"
+                    android:paddingRight="5pt"
+                    android:layout_weight="0.2">
+
+                    <androidx.appcompat.widget.AppCompatImageView
+                        android:layout_width="15pt"
+                        android:layout_height="15pt"
+                        android:src="@drawable/ic_license"
+                        app:srcCompat="@drawable/ic_license"
+                        android:tint="@color/colorPrimaryDark"/>
+
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical"
+                    android:paddingLeft="5pt"
+                    android:paddingRight="5pt"
+                    android:layout_weight="0.8">
+
+                    <androidx.appcompat.widget.AppCompatTextView
+                        android:id="@+id/licenseLabelTV"
+                        style="@style/LargeTVPrimaryDark"
+                        android:text="License"
+                        android:textStyle="bold"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="3pt" />
+
+                    <androidx.appcompat.widget.AppCompatTextView
+                        android:id="@+id/licenseTV"
+                        style="@style/LargeTVAccent"
+                        android:text="license"
+                        android:gravity="left"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="5pt"/>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@android:color/darker_gray"/>
+
+                </LinearLayout>
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/cargoLL"
+                android:layout_below="@id/licenseLL"
+                android:paddingTop="10pt"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:weightSum="1">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical"
+                    android:gravity="right|center"
+                    android:paddingRight="5pt"
+                    android:layout_weight="0.2">
+
+                    <androidx.appcompat.widget.AppCompatImageView
+                        android:layout_width="15pt"
+                        android:layout_height="15pt"
+                        android:src="@drawable/ic_cargo"
+                        app:srcCompat="@drawable/ic_cargo"
+                        android:tint="@color/colorPrimaryDark"/>
+
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical"
+                    android:paddingLeft="5pt"
+                    android:paddingRight="5pt"
+                    android:layout_weight="0.8">
+
+                    <androidx.appcompat.widget.AppCompatTextView
+                        android:id="@+id/cargoLabelTV"
+                        style="@style/LargeTVPrimaryDark"
+                        android:text="Cargo Type"
+                        android:textStyle="bold"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="3pt" />
+
+                    <androidx.appcompat.widget.AppCompatTextView
+                        android:id="@+id/cargoTV"
+                        style="@style/LargeTVAccent"
+                        android:text="cargo type"
+                        android:gravity="left"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="5pt"/>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@android:color/darker_gray"/>
+
+                </LinearLayout>
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/regNumberLL"
+                android:layout_below="@id/cargoLL"
+                android:paddingTop="10pt"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:weightSum="1">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical"
+                    android:gravity="right|center"
+                    android:paddingRight="5pt"
+                    android:layout_weight="0.2">
+
+                    <androidx.appcompat.widget.AppCompatImageView
+                        android:layout_width="15pt"
+                        android:layout_height="15pt"
+                        android:src="@drawable/ic_reg_number"
+                        app:srcCompat="@drawable/ic_reg_number"
+                        android:tint="@color/colorPrimaryDark"/>
+
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical"
+                    android:paddingLeft="5pt"
+                    android:paddingRight="5pt"
+                    android:layout_weight="0.8">
+
+                    <androidx.appcompat.widget.AppCompatTextView
+                        android:id="@+id/regNumberLabelTV"
+                        style="@style/LargeTVPrimaryDark"
+                        android:text="Registration Number"
+                        android:textStyle="bold"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="3pt" />
+
+                    <androidx.appcompat.widget.AppCompatTextView
+                        android:id="@+id/regNumberTV"
+                        style="@style/LargeTVAccent"
+                        android:text="registration number"
+                        android:gravity="left"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="5pt"/>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@android:color/darker_gray"
+                        android:layout_marginBottom="10pt"/>
+
+                </LinearLayout>
+
+            </LinearLayout>
+
+        </RelativeLayout>
+
+    </ScrollView>
+
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/editFAB"
+        android:layout_marginRight="20pt"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_anchor="@id/dummyIV"
+        app:fabSize="mini"
+        android:src="@drawable/ic_edit"
+        android:tint="@android:color/white"
+        app:layout_anchorGravity="bottom|right"/>
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

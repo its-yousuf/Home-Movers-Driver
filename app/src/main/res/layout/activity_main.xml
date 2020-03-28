@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".activities.MainActivity">
+
+    <include
+        android:id="@+id/toolbarLayout"
+        layout="@layout/app_toolbar"/>
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:alpha="0.5"
+        android:tint="#1F00AF64"
+        android:scaleType="fitXY"/>
+
+    <FrameLayout
+        android:id="@+id/fragment_container"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_below="@id/toolbarLayout"/>
+
+    <com.gauravk.bubblenavigation.BubbleNavigationLinearView
+        android:id="@+id/bottomNLV"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true"
+        android:background="@drawable/curve_bottom_navigation"
+        android:elevation="8dp"
+        android:layout_marginBottom="10pt"
+        android:layout_marginLeft="20pt"
+        android:layout_marginRight="20pt"
+        android:orientation="horizontal"
+        android:padding="5pt">
+
+        <com.gauravk.bubblenavigation.BubbleToggleView
+            android:id="@+id/item_dashboard"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            app:bt_colorActive="@color/colorPrimary"
+            app:bt_colorInactive="@color/colorWhiteLight"
+            app:bt_icon="@drawable/ic_map"
+            app:bt_shape="@drawable/transition_background"
+            app:bt_title="Home" />
+
+        <com.gauravk.bubblenavigation.BubbleToggleView
+            android:id="@+id/item_scan"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            app:bt_colorActive="@color/colorPrimary"
+            app:bt_colorInactive="@color/colorWhiteLight"
+            app:bt_icon="@drawable/ic_history"
+            app:bt_shape="@drawable/transition_background"
+            app:bt_title="About" />
+
+    </com.gauravk.bubblenavigation.BubbleNavigationLinearView>
+
+</RelativeLayout>

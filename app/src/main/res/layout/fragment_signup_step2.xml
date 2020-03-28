@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    tools:context=".fragments.SignupFragmentStep2">
+
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/backFAB"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="10pt"
+        android:layout_marginTop="5pt"
+        android:layout_marginBottom="5pt"
+        app:fabSize="mini"
+        android:src="@drawable/ic_arrow_left"/>
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/carTIL"
+        android:layout_marginLeft="10pt"
+        android:layout_marginRight="10pt"
+        android:layout_marginBottom="5pt"
+        android:layout_below="@id/backFAB"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu">
+        <androidx.appcompat.widget.AppCompatAutoCompleteTextView
+            android:id="@+id/carSP"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Choose Cargo Type"
+            android:cursorVisible="false"
+            android:inputType="none"/>
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/registrationTIL"
+        android:layout_marginLeft="10pt"
+        android:layout_marginRight="10pt"
+        android:layout_marginBottom="5pt"
+        android:layout_below="@id/carTIL"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:counterEnabled="true"
+        app:counterMaxLength="6"
+        app:endIconMode="clear_text"
+        style="@style/loginSignupTILStyle">
+        <androidx.appcompat.widget.AppCompatEditText
+            android:id="@+id/registrationET"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:maxLength="6"
+            android:inputType="text"
+            android:hint="Registration Number"
+            style="@style/loginSignupETStyle"/>
+    </com.google.android.material.textfield.TextInputLayout>
+
+</RelativeLayout>

@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".activities.LoginActivity"
+    android:focusableInTouchMode="true"
+    android:orientation="vertical"
+    android:background="@android:color/white">
+
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <androidx.cardview.widget.CardView
+            android:id="@+id/loginCV"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_centerInParent="true"
+            android:layout_marginLeft="10pt"
+            android:layout_marginRight="10pt"
+            app:cardElevation="10pt"
+            app:cardCornerRadius="4pt">
+
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_marginTop="40pt"
+                android:layout_marginBottom="20pt">
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/numberTIL"
+                    android:layout_marginLeft="10pt"
+                    android:layout_marginRight="10pt"
+                    android:layout_marginBottom="5pt"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:counterEnabled="true"
+                    app:counterMaxLength="11"
+                    app:endIconMode="clear_text"
+                    style="@style/loginSignupTILStyle">
+                    <androidx.appcompat.widget.AppCompatEditText
+                        android:id="@+id/numberET"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:maxLength="11"
+                        android:inputType="number"
+                        android:hint="Number"
+                        style="@style/loginSignupETStyle"/>
+                </com.google.android.material.textfield.TextInputLayout>
+
+            </RelativeLayout>
+
+        </androidx.cardview.widget.CardView>
+
+        <com.google.android.material.floatingactionbutton.FloatingActionButton
+            android:id="@+id/signupFAB"
+            android:layout_above="@id/signupTV"
+            android:layout_centerHorizontal="true"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="2pt"
+            app:fabSize="normal"
+            android:src="@drawable/ic_arrow_down"/>
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/signupTV"
+            android:layout_alignParentBottom="true"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Don't have an account? Signup"
+            android:layout_centerHorizontal="true"
+            android:layout_marginBottom="2pt"/>
+
+    </RelativeLayout>
+
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/loginFAB"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_anchor="@id/loginCV"
+        app:layout_anchorGravity="bottom|center_horizontal"
+        app:fabSize="normal"
+        android:src="@drawable/ic_arrow_right"/>
+
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:layout_width="50pt"
+        android:layout_height="50pt"
+        android:backgroundTint="@android:color/white"
+        app:backgroundTint="@android:color/white"
+        app:layout_anchor="@id/loginCV"
+        app:layout_anchorGravity="top|center_horizontal"
+        app:useCompatPadding="true"
+        app:fabSize="normal"
+        android:clickable="false"
+        android:focusableInTouchMode="false"/>
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>
