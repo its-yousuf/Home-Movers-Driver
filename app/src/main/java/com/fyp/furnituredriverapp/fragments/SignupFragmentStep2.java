@@ -144,8 +144,6 @@ public class SignupFragmentStep2 extends Fragment implements View.OnClickListene
 
     private void setUpCargoList() {
         progressDialog.show();
-        cargoTypeModelList = new ArrayList<>();
-        carList = new ArrayList<>();
         firebaseDB.collection("CargoTypes")
                 .orderBy("cargoName", Query.Direction.ASCENDING)
                 .get()
@@ -153,6 +151,8 @@ public class SignupFragmentStep2 extends Fragment implements View.OnClickListene
                     @Override
                     public void onComplete(@NonNull Task<QuerySnapshot> task) {
                         if (task.isSuccessful()) {
+                            cargoTypeModelList = new ArrayList<>();
+                            carList = new ArrayList<>();
                             for (QueryDocumentSnapshot document : task.getResult()) {
                                 CargoTypeModel model = document.toObject(CargoTypeModel.class);
                                 cargoTypeModelList.add(model);

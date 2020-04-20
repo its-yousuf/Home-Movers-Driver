@@ -1,6 +1,8 @@
 package com.fyp.furnituredriverapp.models;
 
-public class DriverModel {
+import java.io.Serializable;
+
+public class DriverModel implements Serializable {
     private String name, number, cnic, license, regNumber, cargoTypeID;
 
     public DriverModel() {

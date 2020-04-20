@@ -37,6 +37,7 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 import com.google.firebase.firestore.QuerySnapshot;
 import com.google.firebase.firestore.SetOptions;
+import com.google.gson.Gson;
 
 import java.util.concurrent.TimeUnit;
 
@@ -59,7 +60,7 @@ public class OTPActivity extends AppCompatActivity implements View.OnClickListen
     private String firebaseVerifId;
     private FirebaseFirestore firebaseDB;
     // Driver info variables
-    private String number, activityName, oldNumber;
+    private String activityName, oldNumber;
     private DriverModel driverModel;
 
     @Override
@@ -72,25 +73,32 @@ public class OTPActivity extends AppCompatActivity implements View.OnClickListen
         bindListeners();
         setUpPVTextWatcher();
         setUpProgressBar();
-        sendVerificationCode("+92" + number.substring(1));
+        sendVerificationCode("+92" + driverModel.getNumber().substring(1));
     }
 
     private void getValuesOnCreate() {
-        activityName = getIntent().getExtras().getString("activityName", null);
-        number = getIntent().getExtras().getString("number", null);
-        if (activityName.equalsIgnoreCase(SignupTAG) || activityName.equalsIgnoreCase(ProfileTAG)) {
-            driverModel = new DriverModel(
-                    getIntent().getExtras().getString("name", null),
-                    number,
-                    getIntent().getExtras().getString("cnic", null),
-                    getIntent().getExtras().getString("license", null),
-                    getIntent().getExtras().getString("regNumber", null),
-                    getIntent().getExtras().getString("cargoTypeID", null)
-            );
+        Bundle bundle = getIntent().getExtras();
+        if (bundle != null) {
+            activityName = bundle.getString("activityName", null);
+            driverModel = (DriverModel) bundle.getSerializable("driverModel");
+            if (activityName.equalsIgnoreCase(ProfileTAG)) {
+                oldNumber = bundle.getString("oldNumber", null);
+            }
         }
-        if (activityName.equalsIgnoreCase(ProfileTAG)) {
-            oldNumber = getIntent().getExtras().getString("oldNumber", null);
-        }
+//        activityName = getIntent().getExtras().getString("activityName", null);
+//        number = getIntent().getExtras().getString("number", null);
+//        if (activityName.equalsIgnoreCase(SignupTAG) || activityName.equalsIgnoreCase(ProfileTAG)) {
+//            driverModel = new DriverModel(
+//                    getIntent().getExtras().getString("name", null),
+//                    number,
+//                    getIntent().getExtras().getString("cnic", null),
+//                    getIntent().getExtras().getString("license", null),
+//                    getIntent().getExtras().getString("regNumber", null),
+//                    getIntent().getExtras().getString("cargoTypeID", null)
+//            );
+//        } if (activityName.equalsIgnoreCase(ProfileTAG)) {
+//            oldNumber = getIntent().getExtras().getString("oldNumber", null);
+//        }
     }
 
     private void bindControls() {
@@ -154,8 +162,10 @@ public class OTPActivity extends AppCompatActivity implements View.OnClickListen
                     public void onComplete(Task<AuthResult> task) {
                         if (task.isSuccessful()) {
                             if (activityName.equalsIgnoreCase(LoginTAG)) {
+                                Gson gson = new Gson();
+                                String driverJson = gson.toJson(driverModel);
                                 SharedPreferences.Editor editor = getSharedPreferences("driverDetails", MODE_PRIVATE).edit();
-                                editor.putString("number", number);
+                                editor.putString("driverJson", driverJson);
                                 editor.apply();
                                 editor.commit();
                                 finishAffinity();
@@ -181,7 +191,7 @@ public class OTPActivity extends AppCompatActivity implements View.OnClickListen
                 .addOnSuccessListener(new OnSuccessListener<DocumentReference>() {
                     @Override
                     public void onSuccess(DocumentReference documentReference) {
-                        Toast.makeText(activity, "Account created successfully. Login to conitnue.", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(activity, "Account created successfully. Login to continue.", Toast.LENGTH_SHORT).show();
                         Intent intent = new Intent();
                         intent.putExtra("action", "ok");
                         setResult(RESULT_OK, intent);

@@ -45,6 +45,30 @@
         <item name="android:paddingRight">20pt</item>
     </style>
 
+    <style name="AcceptButtonStyle" parent="Widget.AppCompat.Button.Colored">
+        <item name="android:textColor">@android:color/white</item>
+        <item name="android:background">@drawable/round_button</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:paddingTop">5pt</item>
+        <item name="android:paddingBottom">5pt</item>
+        <item name="android:paddingLeft">10pt</item>
+        <item name="android:paddingRight">10pt</item>
+    </style>
+
+    <style name="RejectButtonStyle" parent="Widget.AppCompat.Button.Colored">
+        <item name="android:textColor">@android:color/white</item>
+        <item name="android:background">@drawable/round_button_red</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:paddingTop">5pt</item>
+        <item name="android:paddingBottom">5pt</item>
+        <item name="android:paddingLeft">10pt</item>
+        <item name="android:paddingRight">10pt</item>
+    </style>
+
     <style name="AppTheme.AppBarOverlay" parent="ThemeOverlay.AppCompat.Dark.ActionBar" />
 
     <style name="AppTheme.PopupOverlay" parent="ThemeOverlay.AppCompat.Light" />

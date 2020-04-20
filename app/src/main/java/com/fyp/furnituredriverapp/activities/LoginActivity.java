@@ -6,6 +6,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.AppCompatEditText;
 
 import android.app.Activity;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
@@ -16,6 +17,7 @@ import android.widget.Toast;
 
 import com.fyp.furnituredriverapp.R;
 import com.fyp.furnituredriverapp.classess.UtilityClass;
+import com.fyp.furnituredriverapp.models.DriverModel;
 import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.OnFailureListener;
 import com.google.android.gms.tasks.OnSuccessListener;
@@ -132,9 +134,10 @@ public class LoginActivity extends AppCompatActivity implements View.OnClickList
                             for (DocumentSnapshot documentSnapshot : task.getResult()) {
                                 String num = documentSnapshot.getString("number");
                                 if (num.equals(number)) {
+                                    DriverModel driverModel = documentSnapshot.toObject(DriverModel.class);
                                     Intent intent = new Intent(activity, OTPActivity.class);
                                     intent.putExtra("activityName", TAG);
-                                    intent.putExtra("number", number);
+                                    intent.putExtra("driverModel", driverModel);
                                     startActivity(intent);
                                 }
                             }
@@ -148,6 +151,33 @@ public class LoginActivity extends AppCompatActivity implements View.OnClickList
                         progressDialog.dismiss();
                     }
                 });
+    }
+
+    @Override
+    public void onBackPressed() {
+        showExitDialog();
+    }
+
+    private void showExitDialog() {
+        AlertDialog.Builder builder = new AlertDialog.Builder(activity);
+        builder.setTitle("EXIT APPLICATION");
+        builder.setMessage("Do you wish to exit the application?");
+        builder.setPositiveButton("Yes", new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(DialogInterface dialog, int which) {
+                finishAffinity();
+            }
+        });
+        builder.setNegativeButton("No", new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(DialogInterface dialog, int which) {
+                dialog.dismiss();
+            }
+        });
+        AlertDialog dialog = builder.create();
+        dialog.setCancelable(false);
+        dialog.setCanceledOnTouchOutside(false);
+        dialog.show();
     }
 
 }

@@ -17,6 +17,7 @@ import com.fyp.furnituredriverapp.R;
 import com.fyp.furnituredriverapp.classess.UtilityClass;
 import com.fyp.furnituredriverapp.fragments.SignupFragmentStep1;
 import com.fyp.furnituredriverapp.fragments.SignupFragmentStep2;
+import com.fyp.furnituredriverapp.models.DriverModel;
 import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.Task;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
@@ -246,14 +247,17 @@ public class SignupActivity extends AppCompatActivity implements View.OnClickLis
                 }
 
                 if (task.getResult().size() == 0) {
+                    DriverModel driverModel = new DriverModel(
+                            name,
+                            number,
+                            cnic,
+                            license,
+                            regNumber,
+                            cargoTypeID
+                    );
                     Intent intent = new Intent(activity, OTPActivity.class);
                     intent.putExtra("activityName", TAG);
-                    intent.putExtra("name", name);
-                    intent.putExtra("number", number);
-                    intent.putExtra("cnic", cnic);
-                    intent.putExtra("license", license);
-                    intent.putExtra("cargoTypeID", cargoTypeID);
-                    intent.putExtra("regNumber", regNumber);
+                    intent.putExtra("driverModel", driverModel);
                     startActivityForResult(intent, 1);
                     overridePendingTransition(R.anim.slide_in_left, R.anim.slide_out_left);
                 }

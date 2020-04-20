@@ -32,7 +32,7 @@ public class MainActivity extends AppCompatActivity implements BubbleNavigationC
     // UI controls
     private ViewPager fragmentVP;
     // Bubble navigation variables
-    private BubbleNavigationLinearView bottomNLV;
+    public BubbleNavigationLinearView bottomNLV;
     private int previousPosition;
     private Toolbar toolbar;
     private AppCompatTextView toolbarTitleTV;
@@ -49,6 +49,7 @@ public class MainActivity extends AppCompatActivity implements BubbleNavigationC
         bindListeners();
         setUpToolbar();
         setUpHomePage();
+        getValuesFromSharedPreference();
     }
 
     private void bindControls() {
@@ -71,6 +72,14 @@ public class MainActivity extends AppCompatActivity implements BubbleNavigationC
     private void setUpHomePage() {
         setUpFragment(new MapFragment(), 0, 0);
         toolbarTitleTV.setText("Map");
+    }
+
+    private void getValuesFromSharedPreference(){
+        SharedPreferences sharedPreferences = getSharedPreferences("driverDetails", MODE_PRIVATE);
+        String requestID = sharedPreferences.getString("requestID", null);
+        if (requestID != null) {
+            bottomNLV.setVisibility(View.GONE);
+        }
     }
 
     private void setUpFragment(Fragment frag, int startAnimation, int endAnimation) {
@@ -161,7 +170,7 @@ public class MainActivity extends AppCompatActivity implements BubbleNavigationC
     private void showExitDialog() {
         AlertDialog.Builder builder = new AlertDialog.Builder(activity);
         builder.setTitle("EXIT APPLICATION");
-        builder.setMessage("Do you wish to exit?");
+        builder.setMessage("Do you wish to exit the application?");
         builder.setPositiveButton("Yes", new DialogInterface.OnClickListener() {
             @Override
             public void onClick(DialogInterface dialog, int which) {
@@ -179,6 +188,4 @@ public class MainActivity extends AppCompatActivity implements BubbleNavigationC
         dialog.setCanceledOnTouchOutside(false);
         dialog.show();
     }
-
-
 }

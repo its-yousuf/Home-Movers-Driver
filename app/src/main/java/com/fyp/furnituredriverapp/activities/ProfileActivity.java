@@ -34,7 +34,6 @@ import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.OnFailureListener;
 import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.android.gms.tasks.Task;
-import com.google.android.gms.tasks.Tasks;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.textfield.TextInputLayout;
 import com.google.firebase.firestore.DocumentReference;
@@ -43,6 +42,7 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 import com.google.firebase.firestore.QuerySnapshot;
+import com.google.gson.Gson;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -53,8 +53,8 @@ public class ProfileActivity extends AppCompatActivity implements View.OnClickLi
     private Activity activity;
     private UtilityClass utilityClass;
     private AlertDialog progressDialog;
-    private String number, newNumber;
-    private DriverModel driverModel;
+    private String number;
+    private DriverModel driverModel, newDriverModel;
     private CargoTypeModel cargoTypeModel;
     private List<CargoTypeModel> cargoTypeModelList;
     private List<String> carList;
@@ -87,7 +87,12 @@ public class ProfileActivity extends AppCompatActivity implements View.OnClickLi
 
     private void getNumberFromSharedPreference() {
         SharedPreferences sharedPreferences = getSharedPreferences("driverDetails", MODE_PRIVATE);
-        number = sharedPreferences.getString("number", null);
+        Gson gson = new Gson();
+        String driverJson = sharedPreferences.getString("driverJson", null);
+        DriverModel driverModel = gson.fromJson(driverJson, DriverModel.class);
+        if (driverModel != null) {
+            number = driverModel.getNumber();
+        }
     }
 
     private void bindControls() {
@@ -275,8 +280,8 @@ public class ProfileActivity extends AppCompatActivity implements View.OnClickLi
 
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
-                String email = dialog_cnicET.getText().toString().trim();
-                if (!utilityClass.checkIsNullOrEmpty(email)) {
+                String cnic = dialog_cnicET.getText().toString().trim();
+                if (!utilityClass.checkIsNullOrEmpty(cnic)) {
                     utilityClass.disableEditTextError(dialog_cnicTIL);
                 }
             }
@@ -468,25 +473,28 @@ public class ProfileActivity extends AppCompatActivity implements View.OnClickLi
         }
         if (!dialog_numberTIL.isErrorEnabled() && !dialog_cnicTIL.isErrorEnabled() &&
             !dialog_licenseTIL.isErrorEnabled() &&!dialog_regNumberTIL.isErrorEnabled()) {
-            DriverModel newDriverModel = new DriverModel(name, number, cnic, license, regNumber, cargoTypeID);
-//            DriverModel newDriverModel = driverModel;
-            if (driverModel.getName().equals(newDriverModel.getName()) && driverModel.getNumber().equals(newDriverModel.getNumber()) &&
-                driverModel.getCnic().equals(newDriverModel.getCnic()) && driverModel.getLicense().equals(newDriverModel.getLicense()) &&
-                driverModel.getRegNumber().equals(newDriverModel.getRegNumber()) && driverModel.getCargoTypeID().equals(newDriverModel.getCargoTypeID())) {
+            if (driverModel.getName().equals(name) && driverModel.getNumber().equals(number) &&
+                driverModel.getCnic().equals(cnic) && driverModel.getLicense().equals(license) &&
+                driverModel.getRegNumber().equals(regNumber) && driverModel.getCargoTypeID().equals(cargoTypeID)) {
                 Toast.makeText(activity, "No new data to update.", Toast.LENGTH_SHORT).show();
             } else {
-                newNumber = number;
+                newDriverModel = new DriverModel(
+                        name,
+                        number,
+                        cnic,
+                        license,
+                        regNumber,
+                        cargoTypeID
+                );
                 Intent intent = new Intent(activity, OTPActivity.class);
                 intent.putExtra("activityName", TAG);
-                intent.putExtra("name", name);
                 intent.putExtra("oldNumber", this.number);
-                intent.putExtra("number", number);
-                intent.putExtra("cnic", cnic);
-                intent.putExtra("license", license);
-                intent.putExtra("regNumber", regNumber);
-                intent.putExtra("cargoTypeID", cargoTypeID);
+                intent.putExtra("driverModel", newDriverModel);
                 startActivityForResult(intent, 1);
                 overridePendingTransition(R.anim.slide_in_left, R.anim.slide_out_left);
+                if (!this.number.equals(number)) {
+                    Toast.makeText(activity, "Code has been sent to your new number.", Toast.LENGTH_LONG).show();
+                }
             }
         }
         progressDialog.dismiss();
@@ -497,17 +505,19 @@ public class ProfileActivity extends AppCompatActivity implements View.OnClickLi
         if (requestCode == 1) {
             if(resultCode == RESULT_OK) {
                 editProfileDialog.dismiss();
-                updateNumberInSharedPrefernce();
+                updateNumberInSharedPreference();
             }
         }
     }
 
-    private void updateNumberInSharedPrefernce() {
-        number = newNumber;
+    private void updateNumberInSharedPreference() {
+        Gson gson = new Gson();
+        String driverJson = gson.toJson(newDriverModel);
         SharedPreferences.Editor editor = getSharedPreferences("driverDetails", MODE_PRIVATE).edit();
-        editor.putString("number", number);
+        editor.putString("driverJson", driverJson);
         editor.apply();
         editor.commit();
+        number = newDriverModel.getNumber();
         showData();
     }
 }

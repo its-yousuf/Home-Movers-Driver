@@ -8,7 +8,6 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.os.Handler;
-import android.util.Log;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -16,6 +15,8 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 
 import com.fyp.furnituredriverapp.R;
+import com.fyp.furnituredriverapp.models.DriverModel;
+import com.google.gson.Gson;
 
 import java.util.Arrays;
 
@@ -25,8 +26,9 @@ import pl.droidsonroids.gif.GifImageView;
 public class SplashScreenActivity extends AppCompatActivity {
 
     private static final String TAG = "SplashScreenActivity";
-    private GifImageView image;
     private Activity activity;
+    // UI controls
+    private GifImageView imageGIF;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -75,14 +77,16 @@ public class SplashScreenActivity extends AppCompatActivity {
 
     private void bindControls() {
         activity = SplashScreenActivity.this;
-
-        image = findViewById(R.id.gif);
+        // UI controls
+        imageGIF = findViewById(R.id.gif);
     }
 
     private void checkIfAlreadyLoggedIn() {
         SharedPreferences sharedPreferences = getSharedPreferences("driverDetails", MODE_PRIVATE);
-        String number = sharedPreferences.getString("number", null);
-        if (number != null) {
+        Gson gson = new Gson();
+        String driverJson = sharedPreferences.getString("driverJson", null);
+        DriverModel driverModel = gson.fromJson(driverJson, DriverModel.class);
+        if (driverModel != null) {
             startActivity(new Intent(activity, MainActivity.class));
         } else {
             openLoginActivity();
