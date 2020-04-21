@@ -17,6 +17,7 @@ import com.fyp.furnituredriverapp.R;
 import com.google.android.material.textfield.TextInputLayout;
 
 import static android.content.Context.INPUT_METHOD_SERVICE;
+import static android.content.Context.MODE_PRIVATE;
 
 public class UtilityClass {
 
@@ -24,6 +25,23 @@ public class UtilityClass {
 
     public UtilityClass(Activity activity) {
         this.activity = activity;
+    }
+
+    public void putValueInSharedPreference(String key, String value) {
+        SharedPreferences.Editor editor = activity.getSharedPreferences("driverDetails", MODE_PRIVATE).edit();
+        editor.putString(key, value);
+        editor.apply();
+        editor.commit();
+    }
+
+    public String getValueFromSharedPreference(String key) {
+        SharedPreferences sharedPreferences = activity.getSharedPreferences("driverDetails", MODE_PRIVATE);
+        return sharedPreferences.getString(key, null);
+    }
+
+    public void clearSharedPreference() {
+        SharedPreferences.Editor editor = activity.getSharedPreferences("driverDetails", MODE_PRIVATE).edit();
+        editor.clear().apply();
     }
 
     public AlertDialog initializeProgressBar() {

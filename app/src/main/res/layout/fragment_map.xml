@@ -107,13 +107,15 @@
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:orientation="vertical"
-                android:layout_weight="0.85">
+                android:layout_weight="0.85"
+                android:gravity="center_vertical">
 
                 <androidx.appcompat.widget.AppCompatTextView
                     android:id="@+id/userNameTV"
                     android:layout_width="wrap_content"
-                    android:layout_margin="5pt"
                     android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
                     style="@style/LargeTVAccent"/>
 
             </LinearLayout>

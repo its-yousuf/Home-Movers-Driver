@@ -15,6 +15,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 
 import com.fyp.furnituredriverapp.R;
+import com.fyp.furnituredriverapp.classess.UtilityClass;
 import com.fyp.furnituredriverapp.models.DriverModel;
 import com.google.gson.Gson;
 
@@ -27,6 +28,7 @@ public class SplashScreenActivity extends AppCompatActivity {
 
     private static final String TAG = "SplashScreenActivity";
     private Activity activity;
+    private UtilityClass utilityClass;
     // UI controls
     private GifImageView imageGIF;
 
@@ -77,14 +79,14 @@ public class SplashScreenActivity extends AppCompatActivity {
 
     private void bindControls() {
         activity = SplashScreenActivity.this;
+        utilityClass = new UtilityClass(activity);
         // UI controls
         imageGIF = findViewById(R.id.gif);
     }
 
     private void checkIfAlreadyLoggedIn() {
-        SharedPreferences sharedPreferences = getSharedPreferences("driverDetails", MODE_PRIVATE);
+        String driverJson = utilityClass.getValueFromSharedPreference("driverJson");
         Gson gson = new Gson();
-        String driverJson = sharedPreferences.getString("driverJson", null);
         DriverModel driverModel = gson.fromJson(driverJson, DriverModel.class);
         if (driverModel != null) {
             startActivity(new Intent(activity, MainActivity.class));

@@ -20,6 +20,7 @@ import android.view.MenuItem;
 import android.view.View;
 
 import com.fyp.furnituredriverapp.R;
+import com.fyp.furnituredriverapp.classess.UtilityClass;
 import com.fyp.furnituredriverapp.fragments.HistoryFragment;
 import com.fyp.furnituredriverapp.fragments.MapFragment;
 import com.gauravk.bubblenavigation.BubbleNavigationLinearView;
@@ -29,6 +30,7 @@ public class MainActivity extends AppCompatActivity implements BubbleNavigationC
 
     private static final String TAG = "MapActivity";
     private Activity activity;
+    private UtilityClass utilityClass;
     // UI controls
     private ViewPager fragmentVP;
     // Bubble navigation variables
@@ -49,11 +51,12 @@ public class MainActivity extends AppCompatActivity implements BubbleNavigationC
         bindListeners();
         setUpToolbar();
         setUpHomePage();
-        getValuesFromSharedPreference();
+        getRequestIDFromSharedPreference();
     }
 
     private void bindControls() {
         activity = MainActivity.this;
+        utilityClass = new UtilityClass(activity);
         // UI controls
         bottomNLV = findViewById(R.id.bottomNLV);
         toolbar = findViewById(R.id.toolbar);
@@ -74,9 +77,8 @@ public class MainActivity extends AppCompatActivity implements BubbleNavigationC
         toolbarTitleTV.setText("Map");
     }
 
-    private void getValuesFromSharedPreference(){
-        SharedPreferences sharedPreferences = getSharedPreferences("driverDetails", MODE_PRIVATE);
-        String requestID = sharedPreferences.getString("requestID", null);
+    private void getRequestIDFromSharedPreference(){
+        String requestID = utilityClass.getValueFromSharedPreference("requestID");
         if (requestID != null) {
             bottomNLV.setVisibility(View.GONE);
         }
@@ -155,8 +157,7 @@ public class MainActivity extends AppCompatActivity implements BubbleNavigationC
     }
 
     private void logoutMethod() {
-        SharedPreferences.Editor editor = activity.getSharedPreferences("driverDetails", MODE_PRIVATE).edit();
-        editor.clear().apply();
+        utilityClass.clearSharedPreference();
         finish();
         startActivity(new Intent(activity, LoginActivity.class));
         overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_right);

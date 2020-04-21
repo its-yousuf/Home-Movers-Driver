@@ -32,8 +32,10 @@ import android.widget.Toast;
 
 import com.fyp.furnituredriverapp.R;
 import com.fyp.furnituredriverapp.classess.FetchURL;
+import com.fyp.furnituredriverapp.classess.UtilityClass;
+import com.fyp.furnituredriverapp.interfaces.TaskLoadedCallback;
 import com.fyp.furnituredriverapp.models.DriverModel;
-import com.fyp.furnituredriverapp.models.DummyModel;
+import com.fyp.furnituredriverapp.models.RequestModel;
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.maps.CameraUpdate;
@@ -46,6 +48,8 @@ import com.google.android.gms.maps.model.LatLng;
 import com.google.android.gms.maps.model.LatLngBounds;
 import com.google.android.gms.maps.model.Marker;
 import com.google.android.gms.maps.model.MarkerOptions;
+import com.google.android.gms.maps.model.Polyline;
+import com.google.android.gms.maps.model.PolylineOptions;
 import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.Task;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
@@ -66,15 +70,16 @@ import java.util.Map;
 
 import static android.content.Context.MODE_PRIVATE;
 
-public class MapFragment extends Fragment implements OnMapReadyCallback, View.OnClickListener {
+public class MapFragment extends Fragment implements OnMapReadyCallback, View.OnClickListener, TaskLoadedCallback {
 
     private static final String TAG = "MapFragment";
     private Activity activity;
-    private Context fragmentContext;
-    Iterator<Map.Entry<String, DummyModel>> requestListIterator;
-    Map.Entry<String, DummyModel> request;
-    String requestID;
-    DriverModel driverModel;
+    private UtilityClass utilityClass;
+    private Fragment fragment;
+    private Iterator<Map.Entry<String, RequestModel>> requestListIterator;
+    private Map.Entry<String, RequestModel> request;
+    private String requestID, pickUpAdd, dropOffAdd;
+    private DriverModel driverModel;
     // UI controls
     private RelativeLayout permissionRL, dashboardRL, userDetailsRL;
     private FloatingActionButton currentLocationFAB, callFAB;
@@ -85,6 +90,7 @@ public class MapFragment extends Fragment implements OnMapReadyCallback, View.On
     private static final float DEFAULT_ZOOM = 15f;
     private FusedLocationProviderClient mFusedLocationProviderClient;
     private LatLng currentLatLng, pickUpLatLng, dropOffLatLng;
+    private Polyline currentPolyline;
     // Dialog UI controls
     private AlertDialog rideRequestDialog;
     private AppCompatButton dialog_rejectBN, dialog_acceptBN;
@@ -103,19 +109,21 @@ public class MapFragment extends Fragment implements OnMapReadyCallback, View.On
 
         bindControls(view);
         bindListeners();
+        getValuesFromSharedPreference();
         if (checkAllPermissions()) {
             setMap();
         } else {
             dashboardRL.setVisibility(View.GONE);
             permissionRL.setVisibility(View.VISIBLE);
         }
-        getValuesFromSharedPreference();
         return view;
     }
 
 
     private void bindControls(View view) {
         activity = getActivity();
+        utilityClass = new UtilityClass(activity);
+        fragment = this;
         // UI controls
         currentLocationFAB = view.findViewById(R.id.currentLocationFAB);
         permissionRL = view.findViewById(R.id.permissionRL);
@@ -136,11 +144,10 @@ public class MapFragment extends Fragment implements OnMapReadyCallback, View.On
     }
 
     private void getValuesFromSharedPreference() {
-        SharedPreferences sharedPreferences = activity.getSharedPreferences("driverDetails", MODE_PRIVATE);
+        requestID = utilityClass.getValueFromSharedPreference("requestID");
+        String driverJson = utilityClass.getValueFromSharedPreference("driverJson");
         Gson gson = new Gson();
-        String driverJson = sharedPreferences.getString("driverJson", null);
         driverModel = gson.fromJson(driverJson, DriverModel.class);
-        requestID = sharedPreferences.getString("requestID", null);
     }
 
     @SuppressLint("NewApi")
@@ -235,11 +242,11 @@ public class MapFragment extends Fragment implements OnMapReadyCallback, View.On
     private ValueEventListener allPendingRequestsListener = new ValueEventListener() {
         @Override
         public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
-            HashMap<String, DummyModel> requestList = new HashMap<>();
+            HashMap<String, RequestModel> requestList = new HashMap<>();
             for (DataSnapshot singleRequest: dataSnapshot.getChildren()) {
                 String requestStatus = singleRequest.child("requestStatus").getValue(String.class);
                 if (requestStatus.equalsIgnoreCase("pending")) {
-                    requestList.put(singleRequest.getKey(), singleRequest.getValue(DummyModel.class));
+                    requestList.put(singleRequest.getKey(), singleRequest.getValue(RequestModel.class));
                 }
             }
             showRideRequestDialog(requestList);
@@ -253,7 +260,7 @@ public class MapFragment extends Fragment implements OnMapReadyCallback, View.On
     };
 
 
-    private void showRideRequestDialog(HashMap<String, DummyModel> requestList) {
+    private void showRideRequestDialog(HashMap<String, RequestModel> requestList) {
         AlertDialog.Builder builder = new AlertDialog.Builder(activity);
         LayoutInflater inflater = this.getLayoutInflater();
         View dialogView = inflater.inflate(R.layout.dialog_ride_request, null);
@@ -283,7 +290,7 @@ public class MapFragment extends Fragment implements OnMapReadyCallback, View.On
         dialog_rejectBN.setOnClickListener(this);
     }
 
-    private void getIterableRequestList(HashMap<String, DummyModel> requestList) {
+    private void getIterableRequestList(HashMap<String, RequestModel> requestList) {
         if (requestList.size() != 0) {
             requestListIterator = requestList.entrySet().iterator();
             showDialogData();
@@ -296,9 +303,13 @@ public class MapFragment extends Fragment implements OnMapReadyCallback, View.On
                 rideRequestDialog.dismiss();
             }
             request = requestListIterator.next();
-            dialog_userNameTV.setText(request.getValue().userName + request.getKey());
-            dialog_pickUpTV.setText(getAddress(new LatLng(request.getValue().pickUpLat, request.getValue().pickUpLng)));
-            dialog_dropOffTV.setText(getAddress(new LatLng(request.getValue().dropOffLat, request.getValue().dropOffLng)));
+            dialog_userNameTV.setText(request.getValue().userModel.getName() + request.getKey());
+            pickUpLatLng = new LatLng(request.getValue().pickUpLocation.getLatitude(), request.getValue().pickUpLocation.getLongitude());
+            pickUpAdd = getAddress(pickUpLatLng);
+            dialog_pickUpTV.setText(pickUpAdd);
+            dropOffLatLng = new LatLng(request.getValue().dropOffLocation.getLatitude(), request.getValue().dropOffLocation.getLongitude());
+            dropOffAdd = getAddress(dropOffLatLng);
+            dialog_dropOffTV.setText(dropOffAdd);
             rideRequestDialog.show();
         } else {
             rideRequestDialog.dismiss();
@@ -331,14 +342,13 @@ public class MapFragment extends Fragment implements OnMapReadyCallback, View.On
         } else if (v == dialog_rejectBN) {
             showDialogData();
         } else if (v == dialog_acceptBN) {
-            SharedPreferences.Editor editor = activity.getSharedPreferences("driverDetails", MODE_PRIVATE).edit();
-            editor.putString("requestID", request.getKey());
-            editor.apply();
-            editor.commit();
+            utilityClass.putValueInSharedPreference("requestID", request.getKey());
             firebaseRTDB.child("Request").removeEventListener(allPendingRequestsListener);
             DatabaseReference acceptedRequest = firebaseRTDB.child("Request").child(request.getKey());
-            acceptedRequest.child("requestStatus").setValue("accepted");
-            acceptedRequest.child("driverModel").setValue(driverModel);
+            Map<String,Object> values = new HashMap<>();
+            values.put("requestStatus", "accepted");
+            values.put("driverModel", driverModel);
+            acceptedRequest.updateChildren(values);
             activity.findViewById(R.id.bottomNLV).setVisibility(View.GONE);
             rideRequestDialog.dismiss();
             showAcceptedRide(request.getKey());
@@ -352,11 +362,14 @@ public class MapFragment extends Fragment implements OnMapReadyCallback, View.On
     private ValueEventListener acceptedRequestListener = new ValueEventListener() {
         @Override
         public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
-            userNameTV.setText(dataSnapshot.child("userName").getValue(String.class));
-            pickUpLatLng = new LatLng(dataSnapshot.child("pickUpLat").getValue(Double.class), dataSnapshot.child("pickUpLng").getValue(Double.class));
-            dropOffLatLng = new LatLng(dataSnapshot.child("dropOffLat").getValue(Double.class), dataSnapshot.child("dropOffLng").getValue(Double.class));
-            pickUpTV.setText(getAddress(pickUpLatLng));
-            dropOffTV.setText(getAddress(dropOffLatLng));
+            RequestModel requestModel = dataSnapshot.getValue(RequestModel.class);
+            userNameTV.setText(requestModel.userModel.getName());
+            pickUpLatLng = new LatLng(requestModel.pickUpLocation.getLatitude(), requestModel.pickUpLocation.getLongitude());
+            pickUpAdd = getAddress(pickUpLatLng);
+            pickUpTV.setText(pickUpAdd);
+            dropOffLatLng = new LatLng(requestModel.dropOffLocation.getLatitude(), requestModel.dropOffLocation.getLongitude());
+            dropOffAdd = getAddress(dropOffLatLng);
+            dropOffTV.setText(dropOffAdd);
             showAnimatedRL(userDetailsRL, R.anim.relative_layout_bottom_up);
             showCurrentLocationToPickUpLocation();
         }
@@ -404,7 +417,7 @@ public class MapFragment extends Fragment implements OnMapReadyCallback, View.On
 
         mMap.animateCamera(cu);
 
-//        new FetchURL(fragmentContext).execute(getUrl(currentLatLng, pickUpLatLng, "driving"), "driving");
+        new FetchURL(fragment).execute(getUrl(currentLatLng, pickUpLatLng, "driving"), "driving");
     }
 
     private String getUrl(LatLng origin, LatLng dest, String directionMode) {
@@ -425,8 +438,9 @@ public class MapFragment extends Fragment implements OnMapReadyCallback, View.On
     }
 
     @Override
-    public void onAttach(@NonNull Context context) {
-        super.onAttach(context);
-        fragmentContext = context;
+    public void onTaskDone(Object... values) {
+        if (currentPolyline != null)
+            currentPolyline.remove();
+        currentPolyline = mMap.addPolyline((PolylineOptions) values[0]);
     }
 }

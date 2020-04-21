@@ -78,17 +78,16 @@ public class ProfileActivity extends AppCompatActivity implements View.OnClickLi
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_profile);
 
-        getNumberFromSharedPreference();
         bindControls();
         bindListeners();
+        getNumberFromSharedPreference();
         setUpProgressBar();
         showData();
     }
 
     private void getNumberFromSharedPreference() {
-        SharedPreferences sharedPreferences = getSharedPreferences("driverDetails", MODE_PRIVATE);
+        String driverJson = utilityClass.getValueFromSharedPreference("driverJson");
         Gson gson = new Gson();
-        String driverJson = sharedPreferences.getString("driverJson", null);
         DriverModel driverModel = gson.fromJson(driverJson, DriverModel.class);
         if (driverModel != null) {
             number = driverModel.getNumber();
@@ -513,10 +512,7 @@ public class ProfileActivity extends AppCompatActivity implements View.OnClickLi
     private void updateNumberInSharedPreference() {
         Gson gson = new Gson();
         String driverJson = gson.toJson(newDriverModel);
-        SharedPreferences.Editor editor = getSharedPreferences("driverDetails", MODE_PRIVATE).edit();
-        editor.putString("driverJson", driverJson);
-        editor.apply();
-        editor.commit();
+        utilityClass.putValueInSharedPreference("driverJson", driverJson);
         number = newDriverModel.getNumber();
         showData();
     }

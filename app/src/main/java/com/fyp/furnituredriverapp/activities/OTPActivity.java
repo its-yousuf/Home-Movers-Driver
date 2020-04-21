@@ -164,10 +164,7 @@ public class OTPActivity extends AppCompatActivity implements View.OnClickListen
                             if (activityName.equalsIgnoreCase(LoginTAG)) {
                                 Gson gson = new Gson();
                                 String driverJson = gson.toJson(driverModel);
-                                SharedPreferences.Editor editor = getSharedPreferences("driverDetails", MODE_PRIVATE).edit();
-                                editor.putString("driverJson", driverJson);
-                                editor.apply();
-                                editor.commit();
+                                utilityClass.putValueInSharedPreference("driverJson", driverJson);
                                 finishAffinity();
                                 startActivity(new Intent(activity, MainActivity.class));
                                 overridePendingTransition(R.anim.slide_in_left, R.anim.slide_out_left);
