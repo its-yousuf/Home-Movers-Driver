@@ -52,6 +52,7 @@ public class UtilityClass {
         AlertDialog progressDialog = builder.create();
         progressDialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         progressDialog.setCanceledOnTouchOutside(false);
+        progressDialog.setCancelable(false);
         progressDialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         return progressDialog;
     }

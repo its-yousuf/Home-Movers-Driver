@@ -1,10 +1,12 @@
 package com.fyp.furnituredriverapp.classess;
 
-import android.content.Context;
+import android.app.Activity;
 import android.os.AsyncTask;
 import android.util.Log;
 
 import androidx.fragment.app.Fragment;
+
+import com.fyp.furnituredriverapp.adapters.HistoryRVAdapter;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -14,12 +16,23 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 
 public class FetchURL extends AsyncTask<String, Void, String> {
-    Fragment mContext;
+    Fragment fragContext;
+    HistoryRVAdapter.Item_History adapterContext;
+    Activity activityContext;
     String directionMode = "driving";
 
-    public FetchURL(Fragment mContext) {
-        this.mContext = mContext;
+    public FetchURL(Fragment fragContext) {
+        this.fragContext = fragContext;
     }
+
+    public FetchURL(HistoryRVAdapter.Item_History adapterContext) {
+        this.adapterContext = adapterContext;
+    }
+
+    public FetchURL(Activity activityContext) {
+        this.activityContext = activityContext;
+    }
+
 
     @Override
     protected String doInBackground(String... strings) {
@@ -39,9 +52,18 @@ public class FetchURL extends AsyncTask<String, Void, String> {
     @Override
     protected void onPostExecute(String s) {
         super.onPostExecute(s);
-        PointsParser parserTask = new PointsParser(mContext, directionMode);
+        if (fragContext != null) {
+            PointsParser parserTask = new PointsParser(fragContext, directionMode);
+            parserTask.execute(s);
+        } else if (adapterContext != null) {
+            PointsParser parserTask = new PointsParser(adapterContext, directionMode);
+            parserTask.execute(s);
+        } else if (activityContext != null) {
+            PointsParser parserTask = new PointsParser(activityContext, directionMode);
+            parserTask.execute(s);
+        }
         // Invokes the thread for parsing the JSON data
-        parserTask.execute(s);
+
     }
 
     private String downloadUrl(String strUrl) throws IOException {

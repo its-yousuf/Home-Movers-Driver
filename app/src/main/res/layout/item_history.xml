@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/item_mainRL"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="5pt"
+    android:layout_marginRight="2pt"
+    android:layout_marginLeft="2pt"
+    android:layout_marginBottom="5pt"
+    android:background="@drawable/curve_linear_layout_card_view">
+
+    <RelativeLayout
+        android:id="@+id/rideDetailsRL"
+        android:layout_marginTop="5pt"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/item_dateTimeTV"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentTop="true"
+            android:layout_alignParentLeft="true"
+            android:layout_marginLeft="5pt"
+            style="@style/ItemHistoryTVStyle"/>
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/item_cargoTypeNameTV"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_below="@id/item_dateTimeTV"
+            android:layout_alignParentLeft="true"
+            android:layout_marginLeft="5pt"
+            style="@style/ItemHistoryTVStyle"
+            android:textColor="@android:color/darker_gray"/>
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/item_totalFareTV"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentTop="true"
+            android:layout_alignParentRight="true"
+            android:layout_marginRight="5pt"
+            style="@style/ItemHistoryTVStyle"/>
+
+        <androidx.appcompat.widget.AppCompatRatingBar
+            android:id="@+id/item_ratingRB"
+            android:visibility="gone"
+            android:layout_below="@id/item_totalFareTV"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentRight="true"
+            android:layout_marginRight="5pt"
+            android:numStars="5"
+            style="@style/Widget.AppCompat.RatingBar.Small"/>
+
+    </RelativeLayout>
+
+<!--    <FrameLayout-->
+<!--        android:id="@+id/item_mapFL"-->
+<!--        android:layout_below="@id/rideDetailsRL"-->
+<!--        android:layout_width="match_parent"-->
+<!--        android:name="com.google.android.gms.maps.SupportMapFragment"-->
+<!--        android:layout_marginTop="5pt"-->
+<!--        android:elevation="0dp"-->
+<!--        android:layout_height="80pt" />-->
+
+    <com.google.android.gms.maps.MapView
+        android:id="@+id/rideMV"
+        android:layout_below="@id/rideDetailsRL"
+        android:layout_width="match_parent"
+        android:layout_height="80pt"
+        android:layout_marginTop="5pt" />
+
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/item_viewDetailFAB"
+        android:layout_alignParentRight="true"
+        android:layout_alignBottom="@id/rideMV"
+        android:layout_margin="5pt"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:fabSize="mini"
+        android:src="@drawable/ic_arrow_right"/>
+
+</RelativeLayout>

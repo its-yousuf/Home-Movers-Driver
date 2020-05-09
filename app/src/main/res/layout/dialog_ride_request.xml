@@ -35,9 +35,40 @@
             style="@style/LargeTVAccent"/>
 
         <RelativeLayout
+            android:id="@+id/workerFloorRL"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_below="@id/dialog_userNameTV"
+            android:layout_marginLeft="5pt"
+            android:layout_marginRight="5pt"
+            android:layout_marginBottom="5pt"
+            android:layout_below="@id/dialog_userNameTV">
+
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/dialog_workerTV"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentLeft="true"
+                android:drawableLeft="@drawable/ic_group"
+                android:drawableTint="@color/colorPrimary"
+                style="@style/MediumTVAccent"/>
+
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/dialog_floorTV"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentRight="true"
+                android:drawableLeft="@drawable/ic_layers"
+                android:drawableTint="@color/colorPrimary"
+                style="@style/MediumTVAccent"/>
+
+        </RelativeLayout>
+
+
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_below="@id/workerFloorRL"
             android:layout_marginBottom="10pt">
 
             <LinearLayout

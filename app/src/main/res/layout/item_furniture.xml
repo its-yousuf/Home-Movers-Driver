@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:orientation="vertical"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="3pt"
+    android:layout_marginBottom="3pt"
+    android:layout_marginRight="5pt"
+    android:id="@+id/item_mainCL">
+
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <androidx.cardview.widget.CardView
+            android:id="@+id/item_plantCV"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            style="@style/CardViewStyle"
+            android:layout_marginLeft="20pt">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:paddingLeft="28pt"
+                android:orientation="horizontal"
+                android:background="@drawable/curve_linear_layout_card_view">
+
+                <LinearLayout
+                    android:id="@+id/item_infoLL"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical"
+                    android:gravity="center_vertical">
+
+                    <androidx.appcompat.widget.AppCompatTextView
+                        android:id="@+id/item_furnitureNameTV"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Furniture Name"
+                        android:layout_marginTop="5pt"
+                        android:layout_marginRight="3pt"
+                        android:layout_marginBottom="2pt"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        style="@style/LargeTVAccent"/>
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:layout_marginBottom="2pt">
+
+                        <androidx.appcompat.widget.AppCompatTextView
+                            android:id="@+id/item_qtyTV"
+                            android:layout_below="@id/item_furnitureNameTV"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Qty"
+                            android:textStyle="italic"
+                            android:textAppearance="@style/TextAppearance.AppCompat.Large"/>
+
+                        <androidx.appcompat.widget.AppCompatTextView
+                            android:id="@+id/item_assemblyTV"
+                            android:layout_below="@id/item_furnitureNameTV"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Assembly"
+                            android:layout_marginLeft="5pt"
+                            android:drawableTint="@color/colorAccent"
+                            android:textStyle="italic"
+                            android:textAppearance="@style/TextAppearance.AppCompat.Medium"/>
+
+                    </LinearLayout>
+
+                    <RelativeLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content">
+
+                        <androidx.appcompat.widget.AppCompatTextView
+                            android:id="@+id/item_weightTV"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Weight"
+                            android:textStyle="italic"
+                            android:layout_marginBottom="2pt"
+                            android:textAppearance="@style/TextAppearance.AppCompat.Medium"/>
+
+                        <androidx.appcompat.widget.AppCompatTextView
+                            android:id="@+id/item_widthTV"
+                            android:layout_below="@id/item_weightTV"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Width"
+                            android:textStyle="italic"
+                            android:layout_marginBottom="5pt"
+                            android:textAppearance="@style/TextAppearance.AppCompat.Medium"/>
+
+                        <androidx.appcompat.widget.AppCompatTextView
+                            android:id="@+id/item_lengthTV"
+                            android:layout_toRightOf="@id/item_weightTV"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Length"
+                            android:textStyle="italic"
+                            android:layout_marginLeft="5pt"
+                            android:layout_marginBottom="2pt"
+                            android:textAppearance="@style/TextAppearance.AppCompat.Medium"/>
+
+                        <androidx.appcompat.widget.AppCompatTextView
+                            android:id="@+id/item_heightTV"
+                            android:layout_toRightOf="@id/item_weightTV"
+                            android:layout_below="@id/item_lengthTV"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Height"
+                            android:textStyle="italic"
+                            android:layout_marginLeft="5pt"
+                            android:layout_marginBottom="5pt"
+                            android:textAppearance="@style/TextAppearance.AppCompat.Medium"/>
+
+
+                    </RelativeLayout>
+
+                </LinearLayout>
+
+            </LinearLayout>
+
+        </androidx.cardview.widget.CardView>
+
+    </RelativeLayout>
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/item_furnitureIV"
+        android:layout_marginLeft="5pt"
+        android:layout_width="40pt"
+        android:layout_height="40pt"
+        android:scaleType="fitXY"
+        app:layout_anchor="@id/item_plantCV"
+        app:layout_anchorGravity="left|center_vertical"/>
+
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

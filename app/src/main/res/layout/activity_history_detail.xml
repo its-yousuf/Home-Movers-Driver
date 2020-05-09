@@ -1,0 +1,280 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".activities.HistoryDetailActivity">
+
+    <include
+        android:id="@+id/toolbarLayout"
+        layout="@layout/app_toolbar"/>
+
+    <ScrollView
+        android:layout_below="@id/toolbarLayout"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <FrameLayout
+                android:id="@+id/mapFL"
+                android:layout_width="match_parent"
+                android:elevation="0dp"
+                android:layout_height="80pt">
+
+                <fragment
+                    android:id="@+id/map"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:name="com.google.android.gms.maps.SupportMapFragment" />
+
+            </FrameLayout>
+
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/rideDetailsTV"
+                android:layout_below="@id/mapFL"
+                style="@style/LargeTVPrimaryDark"
+                android:text="Ride Details:"
+                android:textStyle="bold"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5pt"
+                android:layout_marginLeft="5pt"/>
+
+            <RelativeLayout
+                android:id="@+id/rideDetailsRL"
+                android:layout_below="@id/rideDetailsTV"
+                android:layout_marginTop="2pt"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@android:color/white">
+
+                <androidx.appcompat.widget.AppCompatTextView
+                    android:id="@+id/dateTimeTV"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentTop="true"
+                    android:layout_alignParentLeft="true"
+                    android:layout_marginLeft="5pt"
+                    style="@style/HistoryDetailTVStyle"/>
+
+                <androidx.appcompat.widget.AppCompatTextView
+                    android:id="@+id/cargoTypeNameTV"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_below="@id/dateTimeTV"
+                    android:layout_alignParentLeft="true"
+                    android:layout_marginLeft="5pt"
+                    style="@style/HistoryDetailTVStyle"
+                    android:textColor="@android:color/darker_gray"/>
+
+                <androidx.appcompat.widget.AppCompatTextView
+                    android:id="@+id/totalFareTV"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentTop="true"
+                    android:layout_alignParentRight="true"
+                    android:layout_marginRight="5pt"
+                    style="@style/HistoryDetailTVStyle"/>
+
+<!--                <androidx.appcompat.widget.AppCompatRatingBar-->
+<!--                    android:id="@+id/item_ratingRB"-->
+<!--                    android:visibility="gone"-->
+<!--                    android:layout_below="@id/item_totalFareTV"-->
+<!--                    android:layout_width="wrap_content"-->
+<!--                    android:layout_height="wrap_content"-->
+<!--                    android:layout_alignParentRight="true"-->
+<!--                    android:layout_marginRight="5pt"-->
+<!--                    android:numStars="5"-->
+<!--                    style="@style/Widget.AppCompat.RatingBar.Small"/>-->
+
+
+        </RelativeLayout>
+
+            <RelativeLayout
+                android:id="@+id/locationRL"
+                android:layout_below="@id/rideDetailsRL"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@android:color/white">
+
+                <LinearLayout
+                    android:id="@+id/pickUpLL"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_margin="5pt"
+                    android:weightSum="1">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="0.15"
+                        android:orientation="vertical"
+                        android:gravity="center">
+
+                        <androidx.appcompat.widget.AppCompatImageView
+                            android:layout_width="10pt"
+                            android:layout_height="10pt"
+                            android:src="@drawable/ic_circle"
+                            android:tint="@color/colorGreen">
+
+                        </androidx.appcompat.widget.AppCompatImageView>
+
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="0.85"
+                        android:orientation="vertical">
+
+                        <androidx.appcompat.widget.AppCompatTextView
+                            android:id="@+id/pickUpTV"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            style="@style/LargeTVAccent"/>
+
+                    </LinearLayout>
+
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/viewLL"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_below="@id/pickUpLL"
+                    android:layout_above="@id/dropOffLL"
+                    android:layout_marginLeft="5pt"
+                    android:layout_marginRight="5pt"
+                    android:layout_marginTop="-5pt"
+                    android:layout_marginBottom="-5pt"
+                    android:weightSum="1">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="0.15"
+                        android:orientation="vertical"
+                        android:gravity="center">
+
+                        <View
+                            android:layout_width="1.5pt"
+                            android:background="@color/colorRed"
+                            android:layout_height="match_parent"/>
+
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="0.85"
+                        android:orientation="vertical">
+
+                    </LinearLayout>
+
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/dropOffLL"
+                    android:layout_below="@id/pickUpLL"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_margin="5pt"
+                    android:weightSum="1">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="0.15"
+                        android:orientation="vertical"
+                        android:gravity="center">
+
+                        <androidx.appcompat.widget.AppCompatImageView
+                            android:layout_width="10pt"
+                            android:layout_height="10pt"
+                            android:src="@drawable/ic_circle"
+                            android:tint="@color/colorRed">
+
+                        </androidx.appcompat.widget.AppCompatImageView>
+
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="0.85"
+                        android:orientation="vertical">
+
+                        <androidx.appcompat.widget.AppCompatTextView
+                            android:id="@+id/dropOffTV"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            style="@style/LargeTVAccent"/>
+
+                    </LinearLayout>
+
+                </LinearLayout>
+
+            </RelativeLayout>
+
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/userDetailsTV"
+                android:layout_below="@id/locationRL"
+                style="@style/LargeTVPrimaryDark"
+                android:text="User Details:"
+                android:textStyle="bold"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5pt"
+                android:layout_marginLeft="5pt"/>
+
+            <RelativeLayout
+                android:id="@+id/userDetailsRL"
+                android:layout_below="@id/userDetailsTV"
+                android:layout_marginTop="2pt"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@android:color/white">
+
+                <androidx.appcompat.widget.AppCompatTextView
+                    android:id="@+id/userNameTV"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentTop="true"
+                    android:layout_alignParentLeft="true"
+                    android:layout_marginLeft="5pt"
+                    style="@style/HistoryDetailTVStyle"/>
+
+            </RelativeLayout>
+
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/itemsMovedTV"
+                android:layout_below="@id/userDetailsRL"
+                style="@style/LargeTVPrimaryDark"
+                android:text="Items Moved:"
+                android:textStyle="bold"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5pt"
+                android:layout_marginLeft="5pt"/>
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/furnitureRV"
+                android:layout_below="@id/itemsMovedTV"
+                android:layout_marginTop="5pt"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"/>
+
+        </RelativeLayout>
+
+    </ScrollView>
+
+
+
+</RelativeLayout>

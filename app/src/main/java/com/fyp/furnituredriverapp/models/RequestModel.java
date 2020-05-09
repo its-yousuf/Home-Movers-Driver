@@ -2,8 +2,10 @@ package com.fyp.furnituredriverapp.models;
 
 import com.google.firebase.database.IgnoreExtraProperties;
 
+import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 @IgnoreExtraProperties
 public class RequestModel {
@@ -12,8 +14,8 @@ public class RequestModel {
     public DropOffLocation dropOffLocation;
     public List<FurnitureModel> furnitureModelList;
     public CargoTypeModel cargoTypeModel;
-    public Long workersQty, floorsQty, totalFare, pendingRequestTime;
-    public String requestStatus;
+    public Long workersQty, floorsQty, totalFare;
+    public String requestStatus, requestDateTime;
 
     public RequestModel() {
     }
@@ -28,6 +30,10 @@ public class RequestModel {
         this.floorsQty = floorsQty;
         this.totalFare = totalFare;
         this.requestStatus = requestStatus;
-        this.pendingRequestTime = new Date().getTime();
+        this.requestDateTime =
+                new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(new Date())
+                + ", " +
+                new SimpleDateFormat("hh:mm a", Locale.getDefault()).format(new Date());
+
     }
 }

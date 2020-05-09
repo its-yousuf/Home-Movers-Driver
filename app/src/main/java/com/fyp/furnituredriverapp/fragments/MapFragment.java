@@ -3,23 +3,32 @@ package com.fyp.furnituredriverapp.fragments;
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
-import android.content.Context;
-import android.content.SharedPreferences;
+import android.content.DialogInterface;
 import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
 import android.location.Address;
 import android.location.Geocoder;
 import android.location.Location;
 import android.os.Bundle;
 
+import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.AppCompatButton;
+import androidx.appcompat.widget.AppCompatEditText;
 import androidx.appcompat.widget.AppCompatTextView;
 import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -27,15 +36,20 @@ import android.view.ViewGroup;
 import android.view.Window;
 import android.view.animation.Animation;
 import android.view.animation.AnimationUtils;
+import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
 import android.widget.Toast;
 
 import com.fyp.furnituredriverapp.R;
+import com.fyp.furnituredriverapp.adapters.FurnitureRVAdapter;
 import com.fyp.furnituredriverapp.classess.FetchURL;
 import com.fyp.furnituredriverapp.classess.UtilityClass;
 import com.fyp.furnituredriverapp.interfaces.TaskLoadedCallback;
+import com.fyp.furnituredriverapp.models.DriverLocation;
 import com.fyp.furnituredriverapp.models.DriverModel;
+import com.fyp.furnituredriverapp.models.HistoryModel;
 import com.fyp.furnituredriverapp.models.RequestModel;
+import com.fyp.furnituredriverapp.models.UserModel;
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.maps.CameraUpdate;
@@ -43,6 +57,7 @@ import com.google.android.gms.maps.CameraUpdateFactory;
 import com.google.android.gms.maps.GoogleMap;
 import com.google.android.gms.maps.OnMapReadyCallback;
 import com.google.android.gms.maps.SupportMapFragment;
+import com.google.android.gms.maps.model.BitmapDescriptor;
 import com.google.android.gms.maps.model.BitmapDescriptorFactory;
 import com.google.android.gms.maps.model.LatLng;
 import com.google.android.gms.maps.model.LatLngBounds;
@@ -51,13 +66,18 @@ import com.google.android.gms.maps.model.MarkerOptions;
 import com.google.android.gms.maps.model.Polyline;
 import com.google.android.gms.maps.model.PolylineOptions;
 import com.google.android.gms.tasks.OnCompleteListener;
+import com.google.android.gms.tasks.OnFailureListener;
+import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.android.gms.tasks.Task;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.google.android.material.textfield.TextInputLayout;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
+import com.google.firebase.firestore.DocumentReference;
+import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.gson.Gson;
 
 import java.io.IOException;
@@ -68,23 +88,26 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
-import static android.content.Context.MODE_PRIVATE;
-
 public class MapFragment extends Fragment implements OnMapReadyCallback, View.OnClickListener, TaskLoadedCallback {
 
     private static final String TAG = "MapFragment";
     private Activity activity;
     private UtilityClass utilityClass;
     private Fragment fragment;
+    private List<String> rejectedRequestList;
+    private HashMap<String, RequestModel> pendingRequestList;
     private Iterator<Map.Entry<String, RequestModel>> requestListIterator;
     private Map.Entry<String, RequestModel> request;
-    private String requestID, pickUpAdd, dropOffAdd;
+    private String requestID, pickUpAdd, dropOffAdd, historyDocId;
     private DriverModel driverModel;
+    private AlertDialog progressDialog;
     // UI controls
     private RelativeLayout permissionRL, dashboardRL, userDetailsRL;
+    private LinearLayout viewLL, pickUpLL, dropOffLL;
     private FloatingActionButton currentLocationFAB, callFAB;
     private AppCompatTextView pickUpTV, dropOffTV, userNameTV;
-    private AppCompatButton startRideBN;
+    private AppCompatButton arriveBN, cancelBN;
+    private RecyclerView furnitureRV;
     // Google map variables
     private GoogleMap mMap;
     private static final float DEFAULT_ZOOM = 15f;
@@ -92,11 +115,15 @@ public class MapFragment extends Fragment implements OnMapReadyCallback, View.On
     private LatLng currentLatLng, pickUpLatLng, dropOffLatLng;
     private Polyline currentPolyline;
     // Dialog UI controls
-    private AlertDialog rideRequestDialog;
-    private AppCompatButton dialog_rejectBN, dialog_acceptBN;
-    private AppCompatTextView dialog_pickUpTV, dialog_dropOffTV, dialog_userNameTV;
+    private AlertDialog rideRequestDialog, enterAmountDialog;
+    private AppCompatButton dialog_rejectBN, dialog_acceptBN, dialog_enterAmountBN;
+    private AppCompatTextView dialog_pickUpTV, dialog_dropOffTV, dialog_userNameTV, dialog_workerTV, dialog_floorTV, dialog_amountTV;
+    private AppCompatEditText dialog_amountET;
+    private TextInputLayout dialog_amountTIL;
     // Firebase variables
     private DatabaseReference firebaseRTDB;
+    private DataSnapshot completedDataSnapshot;
+    private FirebaseFirestore firebaseDB;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -109,6 +136,7 @@ public class MapFragment extends Fragment implements OnMapReadyCallback, View.On
 
         bindControls(view);
         bindListeners();
+        setUpProgressBar();
         getValuesFromSharedPreference();
         if (checkAllPermissions()) {
             setMap();
@@ -124,6 +152,9 @@ public class MapFragment extends Fragment implements OnMapReadyCallback, View.On
         activity = getActivity();
         utilityClass = new UtilityClass(activity);
         fragment = this;
+        // Firebase variables
+        firebaseRTDB = FirebaseDatabase.getInstance().getReference();
+        firebaseDB = FirebaseFirestore.getInstance();
         // UI controls
         currentLocationFAB = view.findViewById(R.id.currentLocationFAB);
         permissionRL = view.findViewById(R.id.permissionRL);
@@ -133,14 +164,24 @@ public class MapFragment extends Fragment implements OnMapReadyCallback, View.On
         pickUpTV = view.findViewById(R.id.pickUpTV);
         dropOffTV = view.findViewById(R.id.dropOffTV);
         callFAB = view.findViewById(R.id.callFAB);
-        startRideBN = view.findViewById(R.id.startRideBN);
-        // Firebase variables
-        firebaseRTDB = FirebaseDatabase.getInstance().getReference();
+        arriveBN = view.findViewById(R.id.arriveBN);
+        cancelBN = view.findViewById(R.id.cancelBN);
+        viewLL = view.findViewById(R.id.viewLL);
+        pickUpLL = view.findViewById(R.id.pickUpLL);
+        dropOffLL = view.findViewById(R.id.dropOffLL);
+        furnitureRV = view.findViewById(R.id.furnitureRV);
+
     }
 
     private void bindListeners() {
         currentLocationFAB.setOnClickListener(this);
+        cancelBN.setOnClickListener(this);
+        arriveBN.setOnClickListener(this);
         callFAB.setOnClickListener(this);
+    }
+
+    private void setUpProgressBar() {
+        progressDialog =  utilityClass.initializeProgressBar();
     }
 
     private void getValuesFromSharedPreference() {
@@ -209,8 +250,10 @@ public class MapFragment extends Fragment implements OnMapReadyCallback, View.On
         });
 
         if (requestID != null) {
-            showAcceptedRide(requestID);
+            firebaseRTDB.child("Request").child(requestID).addValueEventListener(acceptedRequestListener);
         } else {
+            rejectedRequestList = new ArrayList<>();
+            pendingRequestList = new HashMap<>();
             firebaseRTDB.child("Request").addValueEventListener(allPendingRequestsListener);
         }
     }
@@ -239,17 +282,222 @@ public class MapFragment extends Fragment implements OnMapReadyCallback, View.On
         }
     }
 
+    private ValueEventListener acceptedRequestListener = new ValueEventListener() {
+        @Override
+        public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
+            RequestModel requestModel = dataSnapshot.getValue(RequestModel.class);
+            if (requestModel.requestStatus.equalsIgnoreCase("cancelled")) {
+                Toast.makeText(activity, "The ride has been cancelled.", Toast.LENGTH_SHORT).show();
+                clearRequest();
+                onMapReady(mMap);
+            } else {
+                userNameTV.setText(requestModel.userModel.getName());
+                if (requestModel.requestStatus.equalsIgnoreCase("accepted")) {
+                    pickUpLatLng = new LatLng(requestModel.pickUpLocation.getLatitude(), requestModel.pickUpLocation.getLongitude());
+                    pickUpAdd = getAddress(pickUpLatLng);
+                    pickUpTV.setText(pickUpAdd);
+                    showAndHideViews(View.GONE, View.VISIBLE, View.GONE, View.GONE);
+                    animateUserDetailRL(R.anim.relative_layout_bottom_up, View.VISIBLE, View.GONE, View.VISIBLE);
+                    showCurrentLocationToAnotherLocation(pickUpLatLng, R.drawable.ic_pick_up, "Pick Up Location");
+                } else if (requestModel.requestStatus.equalsIgnoreCase("arrived")) {
+                    FurnitureRVAdapter adapter = new FurnitureRVAdapter(activity, requestModel.furnitureModelList);
+                    furnitureRV.setHasFixedSize(true);
+                    furnitureRV.setLayoutManager(new LinearLayoutManager(activity));
+                    furnitureRV.setAdapter(adapter);
+                    arriveBN.setText("Start Ride");
+                    showAndHideViews(View.VISIBLE, View.GONE, View.GONE, View.GONE);
+                    animateUserDetailRL(R.anim.relative_layout_bottom_up, View.VISIBLE, View.GONE, View.VISIBLE);
+                    showCurrentLocationToAnotherLocation(pickUpLatLng, R.drawable.ic_pick_up, "Pick Up Location");
+                } else if (requestModel.requestStatus.equalsIgnoreCase("started") || requestModel.requestStatus.equalsIgnoreCase("completed")) {
+                    dropOffLatLng = new LatLng(requestModel.dropOffLocation.getLatitude(), requestModel.dropOffLocation.getLongitude());
+                    dropOffAdd = getAddress(dropOffLatLng);
+                    dropOffTV.setText(dropOffAdd);
+                    arriveBN.setText("Complete Ride");
+                    showAndHideViews(View.GONE, View.GONE, View.GONE, View.VISIBLE);
+                    animateUserDetailRL(R.anim.relative_layout_bottom_up, View.VISIBLE, View.GONE, View.GONE);
+                    if (requestModel.requestStatus.equalsIgnoreCase("started"))  {
+                        showCurrentLocationToAnotherLocation(dropOffLatLng, R.drawable.ic_drop_off, "Drop Off Location");
+                    } else if (requestModel.requestStatus.equalsIgnoreCase("completed")) {
+                        completedDataSnapshot = dataSnapshot;
+                        showEnterAmountDialog();
+                    }
+                }
+            }
+        }
+
+        @Override
+        public void onCancelled(@NonNull DatabaseError databaseError) {
+            Toast.makeText(activity, "" + databaseError.getMessage(), Toast.LENGTH_SHORT).show();
+            Log.e(TAG, "onCancelled: " + databaseError);
+        }
+    };
+
+    private void clearRequest() {
+        firebaseRTDB.child("Request").removeEventListener(acceptedRequestListener);
+        requestID = null;
+        utilityClass.putValueInSharedPreference("requestID", requestID);
+        arriveBN.setText("Arrived");
+        mMap.clear();
+        rideRequestDialog = null;
+        if (userDetailsRL.getVisibility() == View.VISIBLE) {
+            animateUserDetailRL(R.anim.relative_layout_bottom_down, View.GONE, View.VISIBLE, View.GONE);
+        }
+    }
+
+    private void showAndHideViews(int furnitureRVVisibility, int pickUpLLVisibility, int viewLLVisibility, int dropOffLLVisibility) {
+        furnitureRV.setVisibility(furnitureRVVisibility);
+        pickUpLL.setVisibility(pickUpLLVisibility);
+        viewLL.setVisibility(viewLLVisibility);
+        dropOffLL.setVisibility(dropOffLLVisibility);
+    }
+
+    private void showEnterAmountDialog() {
+        AlertDialog.Builder builder = new AlertDialog.Builder(activity);
+        LayoutInflater inflater = this.getLayoutInflater();
+        View dialogView = inflater.inflate(R.layout.dialog_amount, null);
+        builder.setView(dialogView);
+
+        bindAmountDialogControls(dialogView);
+        bindAmountDialogListeners();
+        setUpAmountDialogETTextWatcher();
+
+        enterAmountDialog = builder.create();
+        enterAmountDialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        enterAmountDialog.setCanceledOnTouchOutside(false);
+        enterAmountDialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        enterAmountDialog.show();
+    }
+
+    private void bindAmountDialogControls(View dialogView) {
+        dialog_amountET = dialogView.findViewById(R.id.dialog_amountET);
+        dialog_amountTIL = dialogView.findViewById(R.id.dialog_amountTIL);
+        dialog_enterAmountBN = dialogView.findViewById(R.id.dialog_enterAmountBN);
+        dialog_amountTV = dialogView.findViewById(R.id.dialog_amountTV);
+        dialog_amountTV.setText("Your ride with " + completedDataSnapshot.child("userModel").child("name").getValue(String.class) + " has been completed. The total amount is Rs. " + completedDataSnapshot.child("totalFare").getValue(Long.class));
+    }
+
+    private void bindAmountDialogListeners() {
+        dialog_enterAmountBN.setOnClickListener(this);
+    }
+
+    private void setUpAmountDialogETTextWatcher() {
+        dialog_amountET.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                String name = dialog_amountET.getText().toString().trim();
+                if (!utilityClass.checkIsNullOrEmpty(name)) {
+                    utilityClass.disableEditTextError(dialog_amountTIL);
+                }
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+
+            }
+        });
+    }
+
+    private void animateUserDetailRL(int animationID, int userDetailVisibility, int bottomNLVVisibility, int cancelVisibility) {
+        Animation animation = AnimationUtils.loadAnimation(activity, animationID);
+        userDetailsRL.startAnimation(animation);
+        userDetailsRL.setVisibility(userDetailVisibility);
+        cancelBN.setVisibility(cancelVisibility);
+        activity.findViewById(R.id.bottomNLV).setVisibility(bottomNLVVisibility);
+    }
+
+    private void showCurrentLocationToAnotherLocation(LatLng anotherLatLng, int locationIcon, String title) {
+        mMap.clear();
+        LatLngBounds.Builder builder = new LatLngBounds.Builder();
+        MarkerOptions pickUpOptions = new MarkerOptions()
+                .position(currentLatLng)
+                .draggable(false)
+                .title("Current Location")
+                .icon(bitmapDescriptorFromVector(activity, R.drawable.ic_car));
+        Marker pickUpMarker = mMap.addMarker(pickUpOptions);
+        builder.include(pickUpMarker.getPosition());
+
+        MarkerOptions dropOffOptions = new MarkerOptions()
+                .position(anotherLatLng)
+                .draggable(false)
+                .title(title)
+                .icon(bitmapDescriptorFromVector(activity, locationIcon));
+        Marker dropOffMarker = mMap.addMarker(dropOffOptions);
+        builder.include(dropOffMarker.getPosition());
+
+        LatLngBounds bounds = builder.build();
+
+        int width = getResources().getDisplayMetrics().widthPixels;
+        Double temp =  getResources().getDisplayMetrics().heightPixels / 3.0;
+        int height = temp.intValue();
+        int padding = (int) (width * 0.10); // offset from edges of the map 10% of screen
+
+        CameraUpdate cu = CameraUpdateFactory.newLatLngBounds(bounds, width, height, padding);
+
+        mMap.animateCamera(cu);
+
+        new FetchURL(fragment).execute(getUrl(currentLatLng, anotherLatLng, "driving"), "driving");
+    }
+
+    private BitmapDescriptor bitmapDescriptorFromVector(Activity activity, @DrawableRes int vectorResId) {
+        Drawable vectorDrawable = ContextCompat.getDrawable(activity, vectorResId);
+        vectorDrawable.setBounds(0, 0, vectorDrawable.getIntrinsicWidth(), vectorDrawable.getIntrinsicHeight());
+        Bitmap bitmap = Bitmap.createBitmap(vectorDrawable.getIntrinsicWidth(), vectorDrawable.getIntrinsicHeight(), Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(bitmap);
+        vectorDrawable.draw(canvas);
+        return BitmapDescriptorFactory.fromBitmap(bitmap);
+    }
+
+    private String getUrl(LatLng origin, LatLng dest, String directionMode) {
+        // https://maps.googleapis.com/maps/api/directions/json?origin=24.928723,67.040282&destination=24.946630,67.053458&mode=driving&key=AIzaSyDB2Pj5abCnCtwoMAxvHmdCJC_40suXT64
+        // Origin of route
+        String str_origin = "origin=" + origin.latitude + "," + origin.longitude;
+        // Destination of route
+        String str_dest = "destination=" + dest.latitude + "," + dest.longitude;
+        // Mode
+        String mode = "mode=" + directionMode;
+        // Building the parameters to the web service
+        String parameters = str_origin + "&" + str_dest + "&" + mode;
+        // Output format
+        String output = "json";
+        // Building the url to the web service
+        String url = "https://maps.googleapis.com/maps/api/directions/" + output + "?" + parameters + "&key=" + getString(R.string.google_maps_key);
+        return url;
+    }
+
+    @Override
+    public void onTaskDone(Object... values) {
+        if (currentPolyline != null)
+            currentPolyline.remove();
+        currentPolyline = mMap.addPolyline((PolylineOptions) values[0]);
+    }
+
     private ValueEventListener allPendingRequestsListener = new ValueEventListener() {
         @Override
         public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
-            HashMap<String, RequestModel> requestList = new HashMap<>();
             for (DataSnapshot singleRequest: dataSnapshot.getChildren()) {
                 String requestStatus = singleRequest.child("requestStatus").getValue(String.class);
-                if (requestStatus.equalsIgnoreCase("pending")) {
-                    requestList.put(singleRequest.getKey(), singleRequest.getValue(RequestModel.class));
+                if (requestStatus.equalsIgnoreCase("pending") && !pendingRequestList.containsKey(singleRequest.getKey())) {
+                    pendingRequestList.put(singleRequest.getKey(), singleRequest.getValue(RequestModel.class));
+                } else if (requestStatus.equalsIgnoreCase("cancelled") && pendingRequestList.containsKey(singleRequest.getKey())) {
+                    if (request.getKey().equalsIgnoreCase(singleRequest.getKey())) {
+                        if (rideRequestDialog != null && rideRequestDialog.isShowing()) {
+                            Toast.makeText(activity, "The ride has been cancelled.", Toast.LENGTH_SHORT).show();
+                            rideRequestDialog.dismiss();
+                        }
+                    }
+                    pendingRequestList.remove(singleRequest.getKey());
                 }
             }
-            showRideRequestDialog(requestList);
+            if (rideRequestDialog == null) {
+                showRideRequestDialog(pendingRequestList);
+            } else {
+                getIterableRequestList(pendingRequestList);
+            }
         }
 
         @Override
@@ -271,21 +519,23 @@ public class MapFragment extends Fragment implements OnMapReadyCallback, View.On
         rideRequestDialog.setCanceledOnTouchOutside(false);
         rideRequestDialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
 
-        bindDialogControls(dialogView);
-        bindDialogListeners();
+        bindRideRequestDialogControls(dialogView);
+        bindRideRequestDialogListeners();
         getIterableRequestList(requestList);
     }
 
-    private void bindDialogControls(View dialogView) {
+    private void bindRideRequestDialogControls(View dialogView) {
         // Dialog UI controls
         dialog_acceptBN = dialogView.findViewById(R.id.dialog_acceptBN);
         dialog_rejectBN = dialogView.findViewById(R.id.dialog_rejectBN);
         dialog_userNameTV = dialogView.findViewById(R.id.dialog_userNameTV);
         dialog_pickUpTV = dialogView.findViewById(R.id.dialog_pickUpTV);
         dialog_dropOffTV = dialogView.findViewById(R.id.dialog_dropOffTV);
+        dialog_workerTV = dialogView.findViewById(R.id.dialog_workerTV);
+        dialog_floorTV = dialogView.findViewById(R.id.dialog_floorTV);
     }
 
-    private void bindDialogListeners() {
+    private void bindRideRequestDialogListeners() {
         dialog_acceptBN.setOnClickListener(this);
         dialog_rejectBN.setOnClickListener(this);
     }
@@ -293,24 +543,30 @@ public class MapFragment extends Fragment implements OnMapReadyCallback, View.On
     private void getIterableRequestList(HashMap<String, RequestModel> requestList) {
         if (requestList.size() != 0) {
             requestListIterator = requestList.entrySet().iterator();
-            showDialogData();
+            showRideRequestDialogData();
         }
     }
 
-    private void showDialogData() {
-        if (requestListIterator.hasNext()) {
-            if (rideRequestDialog.isShowing()) {
-                rideRequestDialog.dismiss();
-            }
+    private void showRideRequestDialogData() {
+        if (rideRequestDialog != null && rideRequestDialog.isShowing()) {
+            // do nothing
+        } else if (requestListIterator.hasNext()) {
             request = requestListIterator.next();
-            dialog_userNameTV.setText(request.getValue().userModel.getName() + request.getKey());
-            pickUpLatLng = new LatLng(request.getValue().pickUpLocation.getLatitude(), request.getValue().pickUpLocation.getLongitude());
-            pickUpAdd = getAddress(pickUpLatLng);
-            dialog_pickUpTV.setText(pickUpAdd);
-            dropOffLatLng = new LatLng(request.getValue().dropOffLocation.getLatitude(), request.getValue().dropOffLocation.getLongitude());
-            dropOffAdd = getAddress(dropOffLatLng);
-            dialog_dropOffTV.setText(dropOffAdd);
-            rideRequestDialog.show();
+            if (rejectedRequestList.contains(request.getKey())) {
+                showRideRequestDialogData();
+            } else {
+                dialog_userNameTV.setText(request.getValue().userModel.getName());
+                pickUpLatLng = new LatLng(request.getValue().pickUpLocation.getLatitude(), request.getValue().pickUpLocation.getLongitude());
+                pickUpAdd = getAddress(pickUpLatLng);
+                dialog_pickUpTV.setText(pickUpAdd);
+                dropOffLatLng = new LatLng(request.getValue().dropOffLocation.getLatitude(), request.getValue().dropOffLocation.getLongitude());
+                dropOffAdd = getAddress(dropOffLatLng);
+                dialog_dropOffTV.setText(dropOffAdd);
+                dialog_workerTV.setText(request.getValue().workersQty + " workers(s)");
+                dialog_floorTV.setText(request.getValue().floorsQty + " floor(s)");
+                dialog_dropOffTV.setText(dropOffAdd);
+                rideRequestDialog.show();
+            }
         } else {
             rideRequestDialog.dismiss();
         }
@@ -340,107 +596,226 @@ public class MapFragment extends Fragment implements OnMapReadyCallback, View.On
             getCurrentLocation();
             currentLocationFAB.setVisibility(View.GONE);
         } else if (v == dialog_rejectBN) {
-            showDialogData();
-        } else if (v == dialog_acceptBN) {
-            utilityClass.putValueInSharedPreference("requestID", request.getKey());
-            firebaseRTDB.child("Request").removeEventListener(allPendingRequestsListener);
-            DatabaseReference acceptedRequest = firebaseRTDB.child("Request").child(request.getKey());
-            Map<String,Object> values = new HashMap<>();
-            values.put("requestStatus", "accepted");
-            values.put("driverModel", driverModel);
-            acceptedRequest.updateChildren(values);
-            activity.findViewById(R.id.bottomNLV).setVisibility(View.GONE);
+            rejectedRequestList.add(request.getKey());
             rideRequestDialog.dismiss();
-            showAcceptedRide(request.getKey());
+            showRideRequestDialogData();
+        } else if (v == dialog_acceptBN) {
+            acceptRequestMethod();
+        } else if (v == cancelBN) {
+            showCancelDialog();
+        } else if (v == arriveBN) {
+            arriveRequestMethod();
+        } else if (v == dialog_enterAmountBN) {
+            validateAmount();
         }
     }
 
-    private void showAcceptedRide(String key) {
-        firebaseRTDB.child("Request").child(key).addListenerForSingleValueEvent(acceptedRequestListener);
+    private void acceptRequestMethod() {
+        requestID = request.getKey();
+        firebaseRTDB.child("Request").child(requestID)
+                .addListenerForSingleValueEvent(new ValueEventListener() {
+                    @Override
+                    public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
+                        String requestStatus = dataSnapshot.child("requestStatus").getValue(String.class);
+                        if (requestStatus.equalsIgnoreCase("pending")) {
+                            firebaseRTDB.child("Request").removeEventListener(allPendingRequestsListener);
+                            utilityClass.putValueInSharedPreference("requestID", requestID);
+                            DriverLocation driverLocation = new DriverLocation(currentLatLng.latitude, currentLatLng.longitude);
+                            DatabaseReference acceptedRequest = firebaseRTDB.child("Request").child(requestID);
+                            Map<String,Object> values = new HashMap<>();
+                            values.put("requestStatus", "accepted");
+                            values.put("driverModel", driverModel);
+                            values.put("driverLocation", driverLocation);
+                            acceptedRequest.updateChildren(values);
+                            rideRequestDialog.dismiss();
+                            firebaseRTDB.child("Request").child(requestID).addValueEventListener(acceptedRequestListener);
+                        } else {
+                           showRideRequestDialogData();
+                        }
+                    }
+
+                    @Override
+                    public void onCancelled(@NonNull DatabaseError databaseError) {
+                        Toast.makeText(activity, "" + databaseError.getMessage(), Toast.LENGTH_SHORT).show();
+                        Log.e(TAG, "acceptRequestMethod: onCancelled: " + databaseError);
+                    }
+                });
+
     }
 
-    private ValueEventListener acceptedRequestListener = new ValueEventListener() {
-        @Override
-        public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
-            RequestModel requestModel = dataSnapshot.getValue(RequestModel.class);
-            userNameTV.setText(requestModel.userModel.getName());
-            pickUpLatLng = new LatLng(requestModel.pickUpLocation.getLatitude(), requestModel.pickUpLocation.getLongitude());
-            pickUpAdd = getAddress(pickUpLatLng);
-            pickUpTV.setText(pickUpAdd);
-            dropOffLatLng = new LatLng(requestModel.dropOffLocation.getLatitude(), requestModel.dropOffLocation.getLongitude());
-            dropOffAdd = getAddress(dropOffLatLng);
-            dropOffTV.setText(dropOffAdd);
-            showAnimatedRL(userDetailsRL, R.anim.relative_layout_bottom_up);
-            showCurrentLocationToPickUpLocation();
+    private void arriveRequestMethod() {
+        mFusedLocationProviderClient = LocationServices.getFusedLocationProviderClient(activity);
+        try {
+            final Task location = mFusedLocationProviderClient.getLastLocation();
+            location.addOnCompleteListener(new OnCompleteListener() {
+                @SuppressLint("RestrictedApi")
+                @Override
+                public void onComplete(@NonNull Task task) {
+                    if (task.isSuccessful()) {
+                        Log.d(TAG, "onComplete: found location!");
+                        Location currentLocation = (Location) task.getResult();
+                        currentLatLng = new LatLng(currentLocation.getLatitude(), currentLocation.getLongitude());
+                    } else {
+                        Log.d(TAG, "onFailed: current location is null");
+                        Toast.makeText(activity, "unable to get current location", Toast.LENGTH_SHORT).show();
+                    }
+                }
+            });
+        } catch (SecurityException e) {
+            Log.e(TAG, "getCurrentLocation: SecurityException: " + e.getMessage());
         }
-
-        @Override
-        public void onCancelled(@NonNull DatabaseError databaseError) {
-            Toast.makeText(activity, "" + databaseError.getMessage(), Toast.LENGTH_SHORT).show();
-            Log.e(TAG, "onCancelled: " + databaseError);
+        DriverLocation driverLocation = new DriverLocation(currentLatLng.latitude, currentLatLng.longitude);
+        DatabaseReference databaseReference = firebaseRTDB.child("Request").child(requestID);
+        Map<String,Object> values = new HashMap<>();
+        values.put("driverLocation", driverLocation);
+        if (arriveBN.getText().toString().equalsIgnoreCase("arrived") || arriveBN.getText().toString().equalsIgnoreCase("start ride")) {
+            if (arriveBN.getText().toString().equalsIgnoreCase("arrived")) {
+                values.put("requestStatus", "arrived");
+            } else if (arriveBN.getText().toString().equalsIgnoreCase("start ride")) {
+                values.put("requestStatus", "started");
+            }
+            databaseReference.updateChildren(values);
+        } else if (arriveBN.getText().toString().equalsIgnoreCase("complete ride")) {
+            showCompleteDialog();
         }
-    };
-
-    private void showAnimatedRL(RelativeLayout view, int animationID) {
-        Animation animation = AnimationUtils.loadAnimation(activity, animationID);
-        view.startAnimation(animation);
-        view.setVisibility(View.VISIBLE);
     }
 
-    private void showCurrentLocationToPickUpLocation() {
-        mMap.clear();
-        LatLngBounds.Builder builder = new LatLngBounds.Builder();
-        MarkerOptions pickUpOptions = new MarkerOptions()
-                .position(currentLatLng)
-                .draggable(false)
-                .title("Current Location")
-                .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_GREEN));
-        Marker pickUpMarker = mMap.addMarker(pickUpOptions);
-        builder.include(pickUpMarker.getPosition());
-
-        MarkerOptions dropOffOptions = new MarkerOptions()
-                .position(pickUpLatLng)
-                .draggable(false)
-                .title("Pick up location")
-                .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_RED));
-        Marker dropOffMarker = mMap.addMarker(dropOffOptions);
-        builder.include(dropOffMarker.getPosition());
-
-        LatLngBounds bounds = builder.build();
-
-        int width = getResources().getDisplayMetrics().widthPixels;
-        Double temp =  getResources().getDisplayMetrics().heightPixels / 3.0;
-        int height = temp.intValue();
-        int padding = (int) (width * 0.10); // offset from edges of the map 10% of screen
-
-        CameraUpdate cu = CameraUpdateFactory.newLatLngBounds(bounds, width, height, padding);
-
-        mMap.animateCamera(cu);
-
-        new FetchURL(fragment).execute(getUrl(currentLatLng, pickUpLatLng, "driving"), "driving");
+    private void showCompleteDialog() {
+        AlertDialog.Builder builder = new AlertDialog.Builder(activity);
+        builder.setTitle("ALERT");
+        builder.setMessage("Are you sure you want to complete this ride?");
+        builder.setPositiveButton("YES", new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(DialogInterface dialog, int which) {
+                dialog.dismiss();
+                mFusedLocationProviderClient = LocationServices.getFusedLocationProviderClient(activity);
+                try {
+                    final Task location = mFusedLocationProviderClient.getLastLocation();
+                    location.addOnCompleteListener(new OnCompleteListener() {
+                        @SuppressLint("RestrictedApi")
+                        @Override
+                        public void onComplete(@NonNull Task task) {
+                            if (task.isSuccessful()) {
+                                Log.d(TAG, "onComplete: found location!");
+                                Location currentLocation = (Location) task.getResult();
+                                currentLatLng = new LatLng(currentLocation.getLatitude(), currentLocation.getLongitude());
+                            } else {
+                                Log.d(TAG, "onFailed: current location is null");
+                                Toast.makeText(activity, "unable to get current location", Toast.LENGTH_SHORT).show();
+                            }
+                        }
+                    });
+                } catch (SecurityException e) {
+                    Log.e(TAG, "getCurrentLocation: SecurityException: " + e.getMessage());
+                }
+                DriverLocation driverLocation = new DriverLocation(currentLatLng.latitude, currentLatLng.longitude);
+                DatabaseReference databaseReference = firebaseRTDB.child("Request").child(requestID);
+                Map<String,Object> values = new HashMap<>();
+                values.put("driverLocation", driverLocation);
+                values.put("requestStatus", "completed");
+                databaseReference.updateChildren(values);
+            }
+        });
+        builder.setNegativeButton("NO", new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(DialogInterface dialog, int which) {
+                dialog.dismiss();
+            }
+        });
+        AlertDialog dialog = builder.create();
+        dialog.setCancelable(false);
+        dialog.setCanceledOnTouchOutside(false);
+        dialog.show();
     }
 
-    private String getUrl(LatLng origin, LatLng dest, String directionMode) {
-        // https://maps.googleapis.com/maps/api/directions/json?origin=24.928723,67.040282&destination=24.946630,67.053458&mode=driving&key=AIzaSyDB2Pj5abCnCtwoMAxvHmdCJC_40suXT64
-        // Origin of route
-        String str_origin = "origin=" + origin.latitude + "," + origin.longitude;
-        // Destination of route
-        String str_dest = "destination=" + dest.latitude + "," + dest.longitude;
-        // Mode
-        String mode = "mode=" + directionMode;
-        // Building the parameters to the web service
-        String parameters = str_origin + "&" + str_dest + "&" + mode;
-        // Output format
-        String output = "json";
-        // Building the url to the web service
-        String url = "https://maps.googleapis.com/maps/api/directions/" + output + "?" + parameters + "&key=" + getString(R.string.google_maps_key);
-        return url;
+    private void validateAmount() {
+        Integer enteredAmount = Integer.valueOf(dialog_amountET.getText().toString());
+        Integer totalAmount = Integer.valueOf(completedDataSnapshot.child("totalFare").getValue(Long.class).toString());
+        if (enteredAmount.intValue() != 0) {
+            if (enteredAmount.intValue() != totalAmount.intValue()) {
+                if (enteredAmount.intValue() > totalAmount.intValue()) {
+                    utilityClass.enableEditTextError(dialog_amountTIL, "Amount can not greater than Rs. '" + totalAmount + "'");
+                } else if (enteredAmount.intValue() < totalAmount.intValue()) {
+                    utilityClass.enableEditTextError(dialog_amountTIL, "Amount can not less than Rs. '" + totalAmount + "'");
+                }
+                utilityClass.animateView(dialog_amountTIL);
+            } else {
+                saveDriverHistory();
+            }
+        } else {
+            utilityClass.enableEditTextError(dialog_amountTIL, "Amount can not be '0'");
+            utilityClass.animateView(dialog_amountTIL);
+        }
+    }
+
+
+    private void showCancelDialog() {
+        AlertDialog.Builder builder = new AlertDialog.Builder(activity);
+        builder.setTitle("CANCEL");
+        builder.setMessage("Are you sure you want to cancel the ride?");
+        builder.setPositiveButton("YES", new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(DialogInterface dialog, int which) {
+                dialog.dismiss();
+                firebaseRTDB.child("Request").child(requestID).child("requestStatus").setValue("cancelled");
+            }
+        });
+        builder.setNegativeButton("NO", new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(DialogInterface dialog, int which) {
+                dialog.dismiss();
+            }
+        });
+        AlertDialog dialog = builder.create();
+        dialog.setCancelable(false);
+        dialog.setCanceledOnTouchOutside(false);
+        dialog.show();
+    }
+
+    private void saveDriverHistory() {
+        progressDialog.show();
+        RequestModel requestModel = completedDataSnapshot.getValue(RequestModel.class);
+        HistoryModel historyModel = new HistoryModel(
+                requestModel.pickUpLocation,
+                requestModel.dropOffLocation,
+                requestModel.furnitureModelList,
+                requestModel.cargoTypeModel,
+                completedDataSnapshot.child("userModel").getValue(UserModel.class),
+                requestModel.workersQty,
+                requestModel.floorsQty,
+                requestModel.totalFare,
+                requestModel.requestDateTime
+        );
+        firebaseDB.collection("Drivers").document(driverModel.getDocID()).collection("History")
+                .add(historyModel)
+                .addOnSuccessListener(new OnSuccessListener<DocumentReference>() {
+                    @Override
+                    public void onSuccess(DocumentReference documentReference) {
+                        clearRequest();
+                        onMapReady(mMap);
+                        historyDocId = documentReference.getId();
+                        Log.e(TAG, "onSuccess: " + historyDocId);
+                        enterAmountDialog.dismiss();
+                        progressDialog.dismiss();
+                    }
+                })
+                .addOnFailureListener(new OnFailureListener() {
+                    @Override
+                    public void onFailure(@NonNull Exception e) {
+                        Log.e(TAG, "saveUser: onFailure: " + e);
+                        Toast.makeText(activity, "" + e.getMessage(), Toast.LENGTH_SHORT).show();
+                        progressDialog.dismiss();
+                    }
+                });
     }
 
     @Override
-    public void onTaskDone(Object... values) {
-        if (currentPolyline != null)
-            currentPolyline.remove();
-        currentPolyline = mMap.addPolyline((PolylineOptions) values[0]);
+    public void onStop() {
+        super.onStop();
+        if (allPendingRequestsListener != null) {
+            firebaseRTDB.child("Request").removeEventListener(allPendingRequestsListener);
+        } if (acceptedRequestListener != null) {
+            firebaseRTDB.child("Request").removeEventListener(acceptedRequestListener);
+        }
     }
 }

@@ -35,6 +35,17 @@
             android:src="@drawable/ic_current_location"
             android:tint="@color/colorAccent"/>
 
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/cancelBN"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            android:text="Cancel"
+            android:layout_alignParentLeft="true"
+            android:layout_alignParentTop="true"
+            android:layout_margin="5pt"
+            style="@style/AcceptButtonStyle"/>
+
     </RelativeLayout>
 
     <RelativeLayout
@@ -49,7 +60,7 @@
             android:layout_centerInParent="true"
             android:gravity="center">
 
-            <TextView
+            <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/permissionTV"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -65,21 +76,14 @@
                 android:layout_marginRight="5pt"
                 android:layout_marginBottom="5pt"/>
 
-            <Button
+            <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/permissionBN"
                 android:layout_below="@id/permissionTV"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:paddingLeft="10pt"
-                android:paddingRight="10pt"
                 android:layout_centerHorizontal="true"
-                android:layout_margin="5pt"
-                android:background="@color/colorPrimaryDark"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
                 android:text="Allow Access"
-                android:textAllCaps="true"
-                android:textColor="@color/common_google_signin_btn_text_dark_focused"
-                android:textAppearance="@style/TextAppearance.AppCompat.Large"
-                android:textStyle="bold" />
+                style="@style/LoginSignupButtonStyle"/>
 
         </RelativeLayout>
 
@@ -91,184 +95,210 @@
         android:layout_height="wrap_content"
         android:visibility="gone"
         android:background="@drawable/curve_relative_layout_half"
-        android:layout_alignParentBottom="true">
+        android:layout_alignParentBottom="true"
+        android:layout_marginTop="50pt">
 
-        <LinearLayout
-            android:id="@+id/userLL"
+        <ScrollView
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginLeft="5pt"
-            android:layout_marginRight="5pt"
-            android:layout_marginTop="5pt"
-            android:weightSum="1">
+            android:layout_height="wrap_content">
 
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:orientation="vertical"
-                android:layout_weight="0.85"
-                android:gravity="center_vertical">
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
 
-                <androidx.appcompat.widget.AppCompatTextView
-                    android:id="@+id/userNameTV"
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:id="@+id/userLL"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    style="@style/LargeTVAccent"/>
+                    android:orientation="horizontal"
+                    android:layout_marginLeft="5pt"
+                    android:layout_marginRight="5pt"
+                    android:layout_marginTop="5pt"
+                    android:weightSum="1">
 
-            </LinearLayout>
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:orientation="vertical"
+                        android:layout_weight="0.85"
+                        android:gravity="center_vertical">
 
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:orientation="vertical"
-                android:layout_weight="0.15"
-                android:gravity="center">
+                        <androidx.appcompat.widget.AppCompatTextView
+                            android:id="@+id/userNameTV"
+                            android:layout_width="wrap_content"
+                            android:layout_marginLeft="8pt"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            style="@style/LargeTVAccent"/>
 
-                <com.google.android.material.floatingactionbutton.FloatingActionButton
-                    android:id="@+id/callFAB"
-                    android:layout_width="wrap_content"
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:orientation="vertical"
+                        android:layout_weight="0.15"
+                        android:gravity="center">
+
+                        <com.google.android.material.floatingactionbutton.FloatingActionButton
+                            android:id="@+id/callFAB"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="5pt"
+                            android:layout_marginBottom="5pt"
+                            app:fabSize="mini"
+                            android:src="@drawable/ic_call"
+                            android:tint="@android:color/white"/>
+
+                    </LinearLayout>
+
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/pickUpLL"
+                    android:layout_below="@id/userLL"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    app:fabSize="mini"
-                    android:src="@drawable/ic_call"
-                    android:tint="@android:color/white"/>
+                    android:orientation="horizontal"
+                    android:layout_margin="5pt"
+                    android:weightSum="1">
 
-            </LinearLayout>
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="0.15"
+                        android:orientation="vertical"
+                        android:gravity="center">
 
-        </LinearLayout>
+                        <androidx.appcompat.widget.AppCompatImageView
+                            android:layout_width="10pt"
+                            android:layout_height="10pt"
+                            android:src="@drawable/ic_circle"
+                            android:tint="@color/colorGreen">
 
-        <LinearLayout
-            android:id="@+id/pickUpLL"
-            android:layout_below="@id/userLL"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_margin="5pt"
-            android:weightSum="1">
+                        </androidx.appcompat.widget.AppCompatImageView>
 
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="0.15"
-                android:orientation="vertical"
-                android:gravity="center">
+                    </LinearLayout>
 
-                <androidx.appcompat.widget.AppCompatImageView
-                    android:layout_width="10pt"
-                    android:layout_height="10pt"
-                    android:src="@drawable/ic_circle"
-                    android:tint="@color/colorGreen">
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="0.85"
+                        android:orientation="vertical">
 
-                </androidx.appcompat.widget.AppCompatImageView>
+                        <androidx.appcompat.widget.AppCompatTextView
+                            android:id="@+id/pickUpTV"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            style="@style/LargeTVAccent"/>
 
-            </LinearLayout>
+                    </LinearLayout>
 
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="0.85"
-                android:orientation="vertical">
+                </LinearLayout>
 
-                <androidx.appcompat.widget.AppCompatTextView
-                    android:id="@+id/pickUpTV"
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:id="@+id/viewLL"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    style="@style/LargeTVAccent"/>
+                    android:orientation="horizontal"
+                    android:layout_below="@id/pickUpLL"
+                    android:layout_above="@id/dropOffLL"
+                    android:layout_marginLeft="5pt"
+                    android:layout_marginRight="5pt"
+                    android:layout_marginTop="-5pt"
+                    android:layout_marginBottom="-5pt"
+                    android:weightSum="1">
 
-            </LinearLayout>
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="0.15"
+                        android:orientation="vertical"
+                        android:gravity="center">
 
-        </LinearLayout>
+                        <View
+                            android:layout_width="1.5pt"
+                            android:background="@color/colorRed"
+                            android:layout_height="match_parent"/>
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_below="@id/pickUpLL"
-            android:layout_above="@id/dropOffLL"
-            android:layout_marginLeft="5pt"
-            android:layout_marginRight="5pt"
-            android:layout_marginTop="-5pt"
-            android:layout_marginBottom="-5pt"
-            android:weightSum="1">
+                    </LinearLayout>
 
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="0.15"
-                android:orientation="vertical"
-                android:gravity="center">
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="0.85"
+                        android:orientation="vertical">
 
-                <View
-                    android:layout_width="1.5pt"
-                    android:background="@color/colorRed"
-                    android:layout_height="match_parent"/>
+                    </LinearLayout>
 
-            </LinearLayout>
+                </LinearLayout>
 
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="0.85"
-                android:orientation="vertical">
-
-            </LinearLayout>
-
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/dropOffLL"
-            android:layout_below="@id/pickUpLL"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_margin="5pt"
-            android:weightSum="1">
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="0.15"
-                android:orientation="vertical"
-                android:gravity="center">
-
-                <androidx.appcompat.widget.AppCompatImageView
-                    android:layout_width="10pt"
-                    android:layout_height="10pt"
-                    android:src="@drawable/ic_circle"
-                    android:tint="@color/colorRed">
-
-                </androidx.appcompat.widget.AppCompatImageView>
-
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="0.85"
-                android:orientation="vertical">
-
-                <androidx.appcompat.widget.AppCompatTextView
-                    android:id="@+id/dropOffTV"
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:id="@+id/dropOffLL"
+                    android:layout_below="@id/pickUpLL"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    style="@style/LargeTVAccent"/>
+                    android:orientation="horizontal"
+                    android:layout_margin="5pt"
+                    android:weightSum="1">
 
-            </LinearLayout>
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="0.15"
+                        android:orientation="vertical"
+                        android:gravity="center">
 
-        </LinearLayout>
+                        <androidx.appcompat.widget.AppCompatImageView
+                            android:layout_width="10pt"
+                            android:layout_height="10pt"
+                            android:src="@drawable/ic_circle"
+                            android:tint="@color/colorRed">
 
-        <androidx.appcompat.widget.AppCompatButton
-            android:id="@+id/startRideBN"
-            android:layout_width="match_parent"
-            android:layout_below="@id/dropOffLL"
-            android:layout_marginLeft="5pt"
-            android:layout_marginRight="5pt"
-            android:layout_marginBottom="5pt"
-            android:layout_height="wrap_content"
-            android:text="Start Ride"
-            style="@style/AcceptButtonStyle"/>
+                        </androidx.appcompat.widget.AppCompatImageView>
+
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="0.85"
+                        android:orientation="vertical">
+
+                        <androidx.appcompat.widget.AppCompatTextView
+                            android:id="@+id/dropOffTV"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            style="@style/LargeTVAccent"/>
+
+                    </LinearLayout>
+
+                </LinearLayout>
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/furnitureRV"
+                    android:layout_below="@id/dropOffLL"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:visibility="gone"
+                    android:layout_marginTop="5pt"
+                    android:layout_marginBottom="5pt"/>
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/arriveBN"
+                    android:layout_width="match_parent"
+                    android:layout_below="@id/furnitureRV"
+                    android:layout_marginLeft="5pt"
+                    android:layout_marginRight="5pt"
+                    android:layout_marginBottom="5pt"
+                    android:layout_height="wrap_content"
+                    android:text="Arrived"
+                    style="@style/AcceptButtonStyle"/>
+
+            </RelativeLayout>
+
+        </ScrollView>
 
     </RelativeLayout>
 

@@ -4,12 +4,12 @@ import java.io.Serializable;
 
 public class FurnitureModel implements Serializable {
     private String furnitureName, furnitureWidth, furnitureHeight, furnitureLength, furnitureWeight, furnitureQty, furnitureImage;
-    private Boolean isAssemblyRequired;
+    private Boolean assemblyRequired;
 
     public FurnitureModel() {
     }
 
-    public FurnitureModel(String furnitureName, String furnitureWidth, String furnitureHeight, String furnitureLength, String furnitureWeight, String furnitureQty, String furnitureImage, Boolean isAssemblyRequired) {
+    public FurnitureModel(String furnitureName, String furnitureWidth, String furnitureHeight, String furnitureLength, String furnitureWeight, String furnitureQty, String furnitureImage, Boolean assemblyRequired) {
         this.furnitureName = furnitureName;
         this.furnitureWidth = furnitureWidth;
         this.furnitureHeight = furnitureHeight;
@@ -17,7 +17,7 @@ public class FurnitureModel implements Serializable {
         this.furnitureWeight = furnitureWeight;
         this.furnitureQty = furnitureQty;
         this.furnitureImage = furnitureImage;
-        this.isAssemblyRequired = isAssemblyRequired;
+        this.assemblyRequired = assemblyRequired;
     }
 
     public String getFurnitureName() {
@@ -49,6 +49,6 @@ public class FurnitureModel implements Serializable {
     }
 
     public Boolean getAssemblyRequired() {
-        return isAssemblyRequired;
+        return assemblyRequired;
     }
 }

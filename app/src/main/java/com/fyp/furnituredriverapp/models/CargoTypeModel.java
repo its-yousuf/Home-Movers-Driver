@@ -2,7 +2,9 @@ package com.fyp.furnituredriverapp.models;
 
 import com.google.firebase.firestore.DocumentId;
 
-public class CargoTypeModel  {
+import java.io.Serializable;
+
+public class CargoTypeModel implements Serializable {
     @DocumentId
     private String cargoTypeID;
     private String cargoName, cargoIcon, cargoImage;

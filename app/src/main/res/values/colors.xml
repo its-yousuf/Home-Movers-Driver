@@ -6,5 +6,6 @@
     <color name="colorWhiteLight">#EFFFFFFF</color>
     <color name="colorGreen">#7EDC12</color>
     <color name="colorRed">#F72E2E</color>
+    <color name="colorGrey">#D3D3D3</color>
 
 </resources>

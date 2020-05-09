@@ -1,8 +1,13 @@
 package com.fyp.furnituredriverapp.models;
 
+import com.google.firebase.firestore.DocumentId;
+
 import java.io.Serializable;
 
 public class DriverModel implements Serializable {
+
+    @DocumentId
+    private String docID;
     private String name, number, cnic, license, regNumber, cargoTypeID;
 
     public DriverModel() {
@@ -15,6 +20,10 @@ public class DriverModel implements Serializable {
         this.license = license;
         this.regNumber = regNumber;
         this.cargoTypeID = cargoTypeID;
+    }
+
+    public String getDocID() {
+        return docID;
     }
 
     public String getName() {
