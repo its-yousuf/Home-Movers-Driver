@@ -62,6 +62,7 @@ public class HistoryRVAdapter extends RecyclerView.Adapter<HistoryRVAdapter.Item
             holder.dateTimeTV.setText(item.getRequestDateTime());
             holder.cargoTypeNameTV.setText(item.getCargoTypeModel().getCargoName());
             holder.totalFareTV.setText("Rs. " + item.getTotalFare());
+            holder.ratingRB.setRating(item.getRating());
             holder.historyModel = item;
             holder.viewDetailFAB.setOnClickListener(new View.OnClickListener() {
                 @Override

@@ -11,7 +11,6 @@ import androidx.appcompat.widget.AppCompatTextView;
 
 import android.app.Activity;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
@@ -62,7 +61,7 @@ public class ProfileActivity extends AppCompatActivity implements View.OnClickLi
     private List<DriverModel> allDriverModelList;
     // UI controls
     private FloatingActionButton editFAB, backFAB;
-    private AppCompatTextView nameTV, numberTV, cnicTV, licenseTV, cargoTypeTV, regNumberTV;
+    private AppCompatTextView nameTV, numberTV, cnicTV, licenseTV, cargoTypeTV, regNumberTV, ridesTV, ratingTV;
     // Firebase variable
     private FirebaseFirestore firebaseDB;
     // Dialog UI controls
@@ -108,6 +107,8 @@ public class ProfileActivity extends AppCompatActivity implements View.OnClickLi
         licenseTV = findViewById(R.id.licenseTV);
         cargoTypeTV = findViewById(R.id.cargoTV);
         regNumberTV = findViewById(R.id.regNumberTV);
+        ridesTV = findViewById(R.id.ridesTV);
+        ratingTV = findViewById(R.id.ratingTV);
     }
 
     private void bindListeners() {
@@ -141,6 +142,8 @@ public class ProfileActivity extends AppCompatActivity implements View.OnClickLi
                                                 licenseTV.setText(driverModel.getLicense());
                                                 regNumberTV.setText(driverModel.getRegNumber());
                                                 cargoTypeTV.setText(cargoTypeModel.getCargoName());
+                                                ridesTV.setText(driverModel.getRides().toString());
+                                                ratingTV.setText(driverModel.getRating().toString());
                                                 progressDialog.dismiss();
 
                                             }
@@ -483,7 +486,9 @@ public class ProfileActivity extends AppCompatActivity implements View.OnClickLi
                         cnic,
                         license,
                         regNumber,
-                        cargoTypeID
+                        cargoTypeID,
+                        driverModel.getRating(),
+                        driverModel.getRides()
                 );
                 Intent intent = new Intent(activity, OTPActivity.class);
                 intent.putExtra("activityName", TAG);

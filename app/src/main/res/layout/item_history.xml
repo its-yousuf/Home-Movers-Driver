@@ -47,13 +47,13 @@
 
         <androidx.appcompat.widget.AppCompatRatingBar
             android:id="@+id/item_ratingRB"
-            android:visibility="gone"
             android:layout_below="@id/item_totalFareTV"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_alignParentRight="true"
             android:layout_marginRight="5pt"
             android:numStars="5"
+            android:isIndicator="true"
             style="@style/Widget.AppCompat.RatingBar.Small"/>
 
     </RelativeLayout>

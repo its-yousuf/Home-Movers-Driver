@@ -2,6 +2,7 @@ package com.fyp.furnituredriverapp.activities;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.AppCompatRatingBar;
 import androidx.appcompat.widget.AppCompatTextView;
 import androidx.appcompat.widget.Toolbar;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -49,6 +50,7 @@ public class HistoryDetailActivity extends AppCompatActivity implements OnMapRea
     private Polyline currentPolyline;
     // UI controls
     private AppCompatTextView dateTimeTV, cargoTypeNameTV, totalFareTV, userNameTV, pickUpTV, dropOffTV, toolbarTitleTV;
+    private AppCompatRatingBar ratingRB;
     private FrameLayout mapFL;
     private RecyclerView furnitureRV;
     private HistoryModel historyModel;
@@ -80,6 +82,7 @@ public class HistoryDetailActivity extends AppCompatActivity implements OnMapRea
         toolbarTitleTV = toolbar.findViewById(R.id.toolbarTitleTV);
         mapFL = findViewById(R.id.mapFL);
         furnitureRV = findViewById(R.id.furnitureRV);
+        ratingRB = findViewById(R.id.ratingRB);
     }
 
     private void bindListeners() {
@@ -94,9 +97,9 @@ public class HistoryDetailActivity extends AppCompatActivity implements OnMapRea
     }
 
     private void getValuesOnCreate() {
-        Intent intent = getIntent();
-        if (intent != null) {
-            historyModel = (HistoryModel) intent.getSerializableExtra("historyModel");
+        Bundle bundle = getIntent().getExtras();
+        if (bundle != null) {
+            historyModel = (HistoryModel) bundle.getSerializable("historyModel");
         }
     }
 
@@ -156,6 +159,7 @@ public class HistoryDetailActivity extends AppCompatActivity implements OnMapRea
 
         dateTimeTV.setText(historyModel.getRequestDateTime());
         totalFareTV.setText("Rs. " + historyModel.getTotalFare());
+        ratingRB.setRating(historyModel.getRating());
         cargoTypeNameTV.setText(historyModel.getCargoTypeModel().getCargoName());
         pickUpTV.setText(getAddress(pickUpLatLng));
         dropOffTV.setText(getAddress(dropOffLatLng));

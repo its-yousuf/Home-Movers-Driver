@@ -50,7 +50,7 @@
                 android:layout_alignParentLeft="true"
                 android:drawableLeft="@drawable/ic_group"
                 android:drawableTint="@color/colorPrimary"
-                style="@style/MediumTVAccent"/>
+                style="@style/MediumTVBlack"/>
 
             <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/dialog_floorTV"
@@ -59,7 +59,7 @@
                 android:layout_alignParentRight="true"
                 android:drawableLeft="@drawable/ic_layers"
                 android:drawableTint="@color/colorPrimary"
-                style="@style/MediumTVAccent"/>
+                style="@style/MediumTVBlack"/>
 
         </RelativeLayout>
 
@@ -106,7 +106,7 @@
                         android:id="@+id/dialog_pickUpTV"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        style="@style/LargeTVAccent"/>
+                        style="@style/LargeTVBlack"/>
 
                 </LinearLayout>
 
@@ -182,7 +182,7 @@
                         android:id="@+id/dialog_dropOffTV"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        style="@style/LargeTVAccent"/>
+                        style="@style/LargeTVBlack"/>
 
                 </LinearLayout>
 

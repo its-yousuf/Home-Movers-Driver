@@ -7,6 +7,14 @@
     tools:context=".activities.OTPActivity"
     android:id="@+id/mainRL">
 
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/backgroundIV"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="fitXY"
+        android:alpha="0.9"
+        android:tint="#2FFFFFFF"/>
+
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/backFAB"
         android:layout_width="wrap_content"
@@ -15,28 +23,60 @@
         app:fabSize="mini"
         android:src="@drawable/ic_arrow_left"/>
 
-    <androidx.appcompat.widget.AppCompatTextView
-        android:id="@+id/codeTV"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Enter code"
-        android:layout_above="@id/otpCodePV"
-        android:layout_centerHorizontal="true"
-        android:layout_margin="5pt"
-        android:textAllCaps="true"/>
-
-    <com.chaos.view.PinView
-        android:id="@+id/otpCodePV"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+    <androidx.cardview.widget.CardView
+        android:id="@+id/loginCV"
+        android:layout_width="match_parent"
+        android:layout_height="70pt"
         android:layout_centerInParent="true"
-        style="@style/PinWidget.PinView"
-        app:itemCount="6"
-        app:itemWidth="25pt"
-        app:itemHeight="25pt"
-        app:itemRadius="2pt"
-        app:lineWidth="1pt"
-        android:inputType="number"
-        app:lineColor="@drawable/pin_selector_color"/>
+        android:layout_marginLeft="10pt"
+        android:layout_marginRight="10pt"
+        app:cardElevation="10pt"
+        app:cardCornerRadius="4pt">
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="fitXY"
+            android:adjustViewBounds="true"
+            android:alpha="0.4"
+            android:src="@drawable/red_background"
+            android:tint="#1FF72E2E"/>
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10pt"
+            android:layout_marginBottom="10pt">
+
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/codeTV"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Enter code"
+                android:layout_centerHorizontal="true"
+                android:layout_marginBottom="5pt"
+                style="@style/LargeTVWhite"
+                android:textAllCaps="true"/>
+
+            <com.chaos.view.PinView
+                android:id="@+id/otpCodePV"
+                android:layout_below="@id/codeTV"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerHorizontal="true"
+                style="@style/PinWidget.PinView"
+                app:itemCount="6"
+                app:itemWidth="22pt"
+                app:itemHeight="22pt"
+                app:itemRadius="2pt"
+                app:lineWidth="1pt"
+                android:inputType="number"
+                app:lineColor="@drawable/pin_selector_color"/>
+
+        </RelativeLayout>
+
+    </androidx.cardview.widget.CardView>
+
+
 
 </RelativeLayout>

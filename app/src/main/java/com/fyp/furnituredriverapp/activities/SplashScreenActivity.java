@@ -51,6 +51,9 @@ public class SplashScreenActivity extends AppCompatActivity {
         } if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
             permissionArray[permissionArray.length - 1] = Manifest.permission.ACCESS_COARSE_LOCATION;
             permissionArray = Arrays.copyOf(permissionArray, permissionArray.length + 1);
+        } if (ActivityCompat.checkSelfPermission(activity, Manifest.permission.CALL_PHONE) != PackageManager.PERMISSION_GRANTED) {
+            permissionArray[permissionArray.length - 1] = Manifest.permission.CALL_PHONE;
+            permissionArray = Arrays.copyOf(permissionArray, permissionArray.length + 1);
         }
 
         if (permissionArray.length == 1) {

@@ -4,6 +4,7 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.AppCompatEditText;
+import androidx.appcompat.widget.AppCompatImageView;
 
 import android.app.Activity;
 import android.content.DialogInterface;
@@ -15,6 +16,7 @@ import android.util.Log;
 import android.view.View;
 import android.widget.Toast;
 
+import com.bumptech.glide.Glide;
 import com.fyp.furnituredriverapp.R;
 import com.fyp.furnituredriverapp.classess.UtilityClass;
 import com.fyp.furnituredriverapp.models.DriverModel;
@@ -40,6 +42,7 @@ public class LoginActivity extends AppCompatActivity implements View.OnClickList
     private FloatingActionButton loginFAB, signupFAB;
     private TextInputLayout numberTIL;
     private AppCompatEditText numberET;
+    private AppCompatImageView driverLogoIV, backgroundIV;
     // Firebase variable
     private FirebaseFirestore firebaseDB;
 
@@ -64,6 +67,11 @@ public class LoginActivity extends AppCompatActivity implements View.OnClickList
         numberET = findViewById(R.id.numberET);
         loginFAB = findViewById(R.id.loginFAB);
         signupFAB = findViewById(R.id.signupFAB);
+        driverLogoIV = findViewById(R.id.driverLogoIV);
+        backgroundIV = findViewById(R.id.backgroundIV);
+
+        Glide.with(activity).load(R.drawable.app_background).into(backgroundIV);
+        driverLogoIV.setClipToOutline(true);
     }
 
     private void bindListeners() {

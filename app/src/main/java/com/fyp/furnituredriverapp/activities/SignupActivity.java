@@ -3,6 +3,7 @@ package com.fyp.furnituredriverapp.activities;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.AppCompatImageView;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
@@ -13,6 +14,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.Toast;
 
+import com.bumptech.glide.Glide;
 import com.fyp.furnituredriverapp.R;
 import com.fyp.furnituredriverapp.classess.UtilityClass;
 import com.fyp.furnituredriverapp.fragments.SignupFragmentStep1;
@@ -36,6 +38,7 @@ public class SignupActivity extends AppCompatActivity implements View.OnClickLis
     private AlertDialog progressDialog;
     // UI controls
     private FloatingActionButton signupFAB, loginFAB;
+    private AppCompatImageView driverLogoIV, backgroundIV;
     //Fragment variables
     private FragmentManager fragmentManager;
     private FragmentTransaction fragmentTransaction;
@@ -68,6 +71,11 @@ public class SignupActivity extends AppCompatActivity implements View.OnClickLis
         // UI controls
         loginFAB = findViewById(R.id.loginFAB);
         signupFAB = findViewById(R.id.signupFAB);
+//        driverLogoIV = findViewById(R.id.driverLogoIV);
+        backgroundIV = findViewById(R.id.backgroundIV);
+
+        Glide.with(activity).load(R.drawable.app_background).into(backgroundIV);
+//        driverLogoIV.setClipToOutline(true);
 
     }
 
@@ -253,7 +261,9 @@ public class SignupActivity extends AppCompatActivity implements View.OnClickLis
                             cnic,
                             license,
                             regNumber,
-                            cargoTypeID
+                            cargoTypeID,
+                            (long) 0,
+                            (long) 0
                     );
                     Intent intent = new Intent(activity, OTPActivity.class);
                     intent.putExtra("activityName", TAG);
@@ -282,7 +292,7 @@ public class SignupActivity extends AppCompatActivity implements View.OnClickLis
         if (currentFragment.getTag() == "Step 1") {
             openLoginActivity();
         } else {
-            setUpFirstFragment();
+            super.onBackPressed();
         }
     }
 

@@ -44,7 +44,7 @@
             android:layout_alignParentLeft="true"
             android:layout_alignParentTop="true"
             android:layout_margin="5pt"
-            style="@style/AcceptButtonStyle"/>
+            style="@style/RejectButtonStyle"/>
 
     </RelativeLayout>
 
@@ -191,7 +191,7 @@
                             android:id="@+id/pickUpTV"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            style="@style/LargeTVAccent"/>
+                            style="@style/LargeTVBlack"/>
 
                     </LinearLayout>
 
@@ -270,7 +270,7 @@
                             android:id="@+id/dropOffTV"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            style="@style/LargeTVAccent"/>
+                            style="@style/LargeTVBlack"/>
 
                     </LinearLayout>
 
@@ -294,7 +294,7 @@
                     android:layout_marginBottom="5pt"
                     android:layout_height="wrap_content"
                     android:text="Arrived"
-                    style="@style/AcceptButtonStyle"/>
+                    style="@style/RejectButtonStyle"/>
 
             </RelativeLayout>
 

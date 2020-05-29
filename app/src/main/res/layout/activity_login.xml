@@ -9,6 +9,14 @@
     android:orientation="vertical"
     android:background="@android:color/white">
 
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/backgroundIV"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="fitXY"
+        android:alpha="0.9"
+        android:tint="#2FFFFFFF"/>
+
     <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent">
@@ -16,18 +24,27 @@
         <androidx.cardview.widget.CardView
             android:id="@+id/loginCV"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="90pt"
             android:layout_centerInParent="true"
             android:layout_marginLeft="10pt"
             android:layout_marginRight="10pt"
             app:cardElevation="10pt"
             app:cardCornerRadius="4pt">
 
-            <RelativeLayout
+            <androidx.appcompat.widget.AppCompatImageView
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:layout_marginTop="40pt"
-                android:layout_marginBottom="20pt">
+                android:scaleType="fitXY"
+                android:adjustViewBounds="true"
+                android:alpha="0.4"
+                android:src="@drawable/red_background"
+                android:tint="#1FF72E2E"/>
+
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="35pt"
+                android:layout_marginBottom="15pt">
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/numberTIL"
@@ -71,7 +88,8 @@
             android:layout_height="wrap_content"
             android:text="Don't have an account? Signup"
             android:layout_centerHorizontal="true"
-            android:layout_marginBottom="2pt"/>
+            android:layout_marginBottom="2pt"
+            style="@style/MediumTVWhite"/>
 
     </RelativeLayout>
 
@@ -84,16 +102,15 @@
         app:fabSize="normal"
         android:src="@drawable/ic_arrow_right"/>
 
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
-        android:layout_width="50pt"
-        android:layout_height="50pt"
-        android:backgroundTint="@android:color/white"
-        app:backgroundTint="@android:color/white"
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/driverLogoIV"
+        android:layout_width="60pt"
+        android:layout_height="60pt"
         app:layout_anchor="@id/loginCV"
-        app:layout_anchorGravity="top|center_horizontal"
-        app:useCompatPadding="true"
-        app:fabSize="normal"
-        android:clickable="false"
-        android:focusableInTouchMode="false"/>
+        android:src="@drawable/driver_logo"
+        android:scaleType="fitCenter"
+        android:elevation="4pt"
+        android:background="@drawable/round_driver_logo"
+        app:layout_anchorGravity="top|center_horizontal"/>
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

@@ -80,16 +80,16 @@
                     android:layout_marginRight="5pt"
                     style="@style/HistoryDetailTVStyle"/>
 
-<!--                <androidx.appcompat.widget.AppCompatRatingBar-->
-<!--                    android:id="@+id/item_ratingRB"-->
-<!--                    android:visibility="gone"-->
-<!--                    android:layout_below="@id/item_totalFareTV"-->
-<!--                    android:layout_width="wrap_content"-->
-<!--                    android:layout_height="wrap_content"-->
-<!--                    android:layout_alignParentRight="true"-->
-<!--                    android:layout_marginRight="5pt"-->
-<!--                    android:numStars="5"-->
-<!--                    style="@style/Widget.AppCompat.RatingBar.Small"/>-->
+                <androidx.appcompat.widget.AppCompatRatingBar
+                    android:id="@+id/ratingRB"
+                    android:layout_below="@id/totalFareTV"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentRight="true"
+                    android:layout_marginRight="5pt"
+                    android:numStars="5"
+                    android:isIndicator="true"
+                    style="@style/Widget.AppCompat.RatingBar.Small"/>
 
 
         </RelativeLayout>
@@ -136,7 +136,7 @@
                             android:id="@+id/pickUpTV"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            style="@style/LargeTVAccent"/>
+                            style="@style/LargeTVBlack"/>
 
                     </LinearLayout>
 
@@ -215,7 +215,7 @@
                             android:id="@+id/dropOffTV"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            style="@style/LargeTVAccent"/>
+                            style="@style/LargeTVBlack"/>
 
                     </LinearLayout>
 

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <RelativeLayout
+        android:id="@+id/mainRL"
+        android:background="@drawable/round_dialog"
+        android:layout_marginBottom="15pt"
+        android:layout_marginTop="3pt"
+        android:layout_marginLeft="3pt"
+        android:layout_marginRight="3pt"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/dialog_titleTV"
+            android:layout_margin="5pt"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="How was experience with?"
+            android:textStyle="bold"
+            android:gravity="center"
+            style="@style/LargeTVPrimaryDark"/>
+
+        <androidx.appcompat.widget.AppCompatRatingBar
+            android:id="@+id/dialog_ratingRB"
+            android:layout_below="@id/dialog_titleTV"
+            android:layout_centerHorizontal="true"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10pt"
+            android:numStars="5"
+            android:stepSize="1"/>
+
+    </RelativeLayout>
+
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/dialog_doneBN"
+        android:layout_centerHorizontal="true"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Done"
+        style="@style/LoginSignupButtonStyle"
+        app:layout_anchor="@id/mainRL"
+        app:layout_anchorGravity="bottom|center_horizontal"/>
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

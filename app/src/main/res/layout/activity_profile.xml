@@ -30,24 +30,81 @@
                 android:src="@drawable/wallpaper1"
                 app:srcCompat="@drawable/wallpaper1"
                 android:scaleType="fitXY"
-                android:alpha="0.9"/>
+                android:background="@color/colorRedLight"
+                android:alpha="0.9"
+                android:tint="@color/colorRedLight"/>
 
             <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/nameTV"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_alignLeft="@id/dummyIV"
-                android:layout_alignBottom="@id/dummyIV"
-                android:textColor="@android:color/white"
-                android:layout_marginLeft="20pt"
-                android:layout_marginBottom="10pt"
+                android:layout_above="@id/rideAndRatingLL"
+                android:layout_marginBottom="20pt"
+                android:layout_centerHorizontal="true"
                 android:text="name"
-                android:textStyle="bold"
-                android:textSize="30sp"
-                android:shadowColor="@android:color/black"
-                android:shadowDx="2"
-                android:shadowDy="3"
-                android:shadowRadius="2"/>
+                style="@style/LargeTVWhite"/>
+
+            <LinearLayout
+                android:id="@+id/rideAndRatingLL"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_alignBottom="@id/dummyIV"
+                android:layout_marginBottom="15pt"
+                android:weightSum="1">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="0.5"
+                    android:orientation="vertical"
+                    android:gravity="center">
+
+                    <androidx.appcompat.widget.AppCompatTextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_above="@id/rideAndRatingLL"
+                        android:text="Rides"
+                        style="@style/ProfileLargeTVColorPrimary"/>
+
+                    <androidx.appcompat.widget.AppCompatTextView
+                        android:id="@+id/ridesTV"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_above="@id/rideAndRatingLL"
+                        style="@style/ProfileLargeTVWhite"/>
+
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="0.5"
+                    android:orientation="vertical"
+                    android:gravity="center">
+
+                    <androidx.appcompat.widget.AppCompatTextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_above="@id/rideAndRatingLL"
+                        android:text="Rating"
+                        style="@style/ProfileLargeTVColorPrimary"/>
+
+                    <androidx.appcompat.widget.AppCompatTextView
+                        android:id="@+id/ratingTV"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_above="@id/rideAndRatingLL"
+                        style="@style/ProfileLargeTVWhite"
+                        android:drawableLeft="@drawable/ic_star"
+                        android:drawableTint="@color/colorPrimary"
+                        android:drawablePadding="2pt"/>
+
+                </LinearLayout>
+
+            </LinearLayout>
+
+
 
             <LinearLayout
                 android:id="@+id/numberLL"

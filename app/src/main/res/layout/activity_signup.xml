@@ -9,71 +9,97 @@
     android:orientation="vertical"
     android:background="@android:color/white">
 
-    <LinearLayout
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/backgroundIV"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:orientation="vertical"
-        android:weightSum="1">
+        android:scaleType="fitXY"
+        android:alpha="0.9"
+        android:tint="#2FFFFFFF"/>
 
-        <RelativeLayout
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="0.13">
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:weightSum="1">
 
-            <com.google.android.material.floatingactionbutton.FloatingActionButton
-                android:id="@+id/loginFAB"
-                android:layout_below="@id/signupTV"
-                android:layout_centerHorizontal="true"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2pt"
-                app:fabSize="normal"
-                android:src="@drawable/ic_arrow_up"/>
-
-            <androidx.appcompat.widget.AppCompatTextView
-                android:id="@+id/signupTV"
-                android:layout_alignParentTop="true"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Already have an account? Login."
-                android:layout_centerHorizontal="true"
-                android:layout_marginTop="2pt"/>
-
-        </RelativeLayout>
-
-        <RelativeLayout
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="0.87">
-
-            <androidx.cardview.widget.CardView
-                android:id="@+id/signupCV"
+            <RelativeLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_centerInParent="true"
-                android:layout_marginLeft="10pt"
-                android:layout_marginRight="10pt"
-                app:cardElevation="10pt"
-                app:cardCornerRadius="4pt">
+                android:layout_height="0dp"
+                android:layout_weight="0.15">
 
-                <RelativeLayout
+                <com.google.android.material.floatingactionbutton.FloatingActionButton
+                    android:id="@+id/loginFAB"
+                    android:layout_below="@id/signupTV"
+                    android:layout_centerHorizontal="true"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2pt"
+                    app:fabSize="normal"
+                    android:src="@drawable/ic_arrow_up"/>
+
+                <androidx.appcompat.widget.AppCompatTextView
+                    android:id="@+id/signupTV"
+                    android:layout_alignParentTop="true"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Already have an account? Login."
+                    android:layout_centerHorizontal="true"
+                    android:layout_marginTop="2pt"
+                    style="@style/MediumTVWhite"/>
+
+            </RelativeLayout>
+
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="0.85">
+
+                <androidx.cardview.widget.CardView
+                    android:id="@+id/signupCV"
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_marginTop="40pt"
-                    android:layout_marginBottom="20pt">
+                    android:layout_height="wrap_content"
+                    android:layout_centerInParent="true"
+                    android:layout_marginLeft="10pt"
+                    android:layout_marginRight="10pt"
+                    app:cardElevation="10pt"
+                    app:cardCornerRadius="4pt">
 
-                    <FrameLayout
-                        android:id="@+id/fragment_container"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"/>
+                    <androidx.appcompat.widget.AppCompatImageView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:scaleType="fitXY"
+                        android:adjustViewBounds="true"
+                        android:alpha="0.4"
+                        android:src="@drawable/red_background"
+                        android:tint="#1FF72E2E"/>
 
-                </RelativeLayout>
+                    <RelativeLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:layout_marginTop="10pt"
+                        android:layout_marginBottom="15pt">
 
-            </androidx.cardview.widget.CardView>
+                        <FrameLayout
+                            android:id="@+id/fragment_container"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"/>
 
-        </RelativeLayout>
+                    </RelativeLayout>
 
-    </LinearLayout>
+                </androidx.cardview.widget.CardView>
+
+            </RelativeLayout>
+
+        </LinearLayout>
+
+    </ScrollView>
+
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/signupFAB"
@@ -83,17 +109,5 @@
         app:layout_anchorGravity="bottom|center_horizontal"
         app:fabSize="normal"
         android:src="@drawable/ic_arrow_right"/>
-
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
-        android:layout_width="50pt"
-        android:layout_height="50pt"
-        android:backgroundTint="@android:color/white"
-        app:backgroundTint="@android:color/white"
-        app:layout_anchor="@id/signupCV"
-        app:layout_anchorGravity="top|center_horizontal"
-        app:useCompatPadding="true"
-        app:fabSize="normal"
-        android:clickable="false"
-        android:focusableInTouchMode="false"/>
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

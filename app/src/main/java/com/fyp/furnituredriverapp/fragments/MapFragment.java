@@ -4,6 +4,7 @@ import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.DialogInterface;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
@@ -13,6 +14,7 @@ import android.graphics.drawable.Drawable;
 import android.location.Address;
 import android.location.Geocoder;
 import android.location.Location;
+import android.net.Uri;
 import android.os.Bundle;
 
 import androidx.annotation.DrawableRes;
@@ -20,6 +22,7 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.AppCompatButton;
 import androidx.appcompat.widget.AppCompatEditText;
+import androidx.appcompat.widget.AppCompatRatingBar;
 import androidx.appcompat.widget.AppCompatTextView;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
@@ -78,6 +81,7 @@ import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.SetOptions;
 import com.google.gson.Gson;
 
 import java.io.IOException;
@@ -98,7 +102,7 @@ public class MapFragment extends Fragment implements OnMapReadyCallback, View.On
     private HashMap<String, RequestModel> pendingRequestList;
     private Iterator<Map.Entry<String, RequestModel>> requestListIterator;
     private Map.Entry<String, RequestModel> request;
-    private String requestID, pickUpAdd, dropOffAdd, historyDocId;
+    private String requestID, pickUpAdd, dropOffAdd, historyDocId, userNumber;
     private DriverModel driverModel;
     private AlertDialog progressDialog;
     // UI controls
@@ -115,11 +119,12 @@ public class MapFragment extends Fragment implements OnMapReadyCallback, View.On
     private LatLng currentLatLng, pickUpLatLng, dropOffLatLng;
     private Polyline currentPolyline;
     // Dialog UI controls
-    private AlertDialog rideRequestDialog, enterAmountDialog;
-    private AppCompatButton dialog_rejectBN, dialog_acceptBN, dialog_enterAmountBN;
-    private AppCompatTextView dialog_pickUpTV, dialog_dropOffTV, dialog_userNameTV, dialog_workerTV, dialog_floorTV, dialog_amountTV;
+    private AlertDialog rideRequestDialog, enterAmountDialog, ratingDialog;
+    private AppCompatButton dialog_rejectBN, dialog_acceptBN, dialog_enterAmountBN, dialog_doneBN;
+    private AppCompatTextView dialog_pickUpTV, dialog_dropOffTV, dialog_userNameTV, dialog_amountTV, dialog_workerTV, dialog_floorTV, dialog_titleTV;
     private AppCompatEditText dialog_amountET;
     private TextInputLayout dialog_amountTIL;
+    private AppCompatRatingBar dialog_ratingRB;
     // Firebase variables
     private DatabaseReference firebaseRTDB;
     private DataSnapshot completedDataSnapshot;
@@ -186,6 +191,7 @@ public class MapFragment extends Fragment implements OnMapReadyCallback, View.On
 
     private void getValuesFromSharedPreference() {
         requestID = utilityClass.getValueFromSharedPreference("requestID");
+        historyDocId = utilityClass.getValueFromSharedPreference("historyDocId");
         String driverJson = utilityClass.getValueFromSharedPreference("driverJson");
         Gson gson = new Gson();
         driverModel = gson.fromJson(driverJson, DriverModel.class);
@@ -199,6 +205,9 @@ public class MapFragment extends Fragment implements OnMapReadyCallback, View.On
             permissionArray = Arrays.copyOf(permissionArray, permissionArray.length + 1);
         } if (ActivityCompat.checkSelfPermission(activity, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
             permissionArray[permissionArray.length - 1] = Manifest.permission.ACCESS_COARSE_LOCATION;
+            permissionArray = Arrays.copyOf(permissionArray, permissionArray.length + 1);
+        } if (ActivityCompat.checkSelfPermission(activity, Manifest.permission.CALL_PHONE) != PackageManager.PERMISSION_GRANTED) {
+            permissionArray[permissionArray.length - 1] = Manifest.permission.CALL_PHONE;
             permissionArray = Arrays.copyOf(permissionArray, permissionArray.length + 1);
         }
 
@@ -249,7 +258,10 @@ public class MapFragment extends Fragment implements OnMapReadyCallback, View.On
             }
         });
 
-        if (requestID != null) {
+        if (historyDocId != null) {
+            String userName = utilityClass.getValueFromSharedPreference("userName");
+            showRatingDialog(userName);
+        } else if (requestID != null) {
             firebaseRTDB.child("Request").child(requestID).addValueEventListener(acceptedRequestListener);
         } else {
             rejectedRequestList = new ArrayList<>();
@@ -286,6 +298,7 @@ public class MapFragment extends Fragment implements OnMapReadyCallback, View.On
         @Override
         public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
             RequestModel requestModel = dataSnapshot.getValue(RequestModel.class);
+            userNumber = requestModel.userModel.getNumber();
             if (requestModel.requestStatus.equalsIgnoreCase("cancelled")) {
                 Toast.makeText(activity, "The ride has been cancelled.", Toast.LENGTH_SHORT).show();
                 clearRequest();
@@ -333,7 +346,7 @@ public class MapFragment extends Fragment implements OnMapReadyCallback, View.On
     };
 
     private void clearRequest() {
-        firebaseRTDB.child("Request").removeEventListener(acceptedRequestListener);
+        firebaseRTDB.child("Request").child(requestID).removeEventListener(acceptedRequestListener);
         requestID = null;
         utilityClass.putValueInSharedPreference("requestID", requestID);
         arriveBN.setText("Arrived");
@@ -507,7 +520,6 @@ public class MapFragment extends Fragment implements OnMapReadyCallback, View.On
         }
     };
 
-
     private void showRideRequestDialog(HashMap<String, RequestModel> requestList) {
         AlertDialog.Builder builder = new AlertDialog.Builder(activity);
         LayoutInflater inflater = this.getLayoutInflater();
@@ -592,7 +604,9 @@ public class MapFragment extends Fragment implements OnMapReadyCallback, View.On
 
     @Override
     public void onClick(View v) {
-        if (v == currentLocationFAB) {
+        if (v == callFAB) {
+            callMethod();
+        } else if (v == currentLocationFAB) {
             getCurrentLocation();
             currentLocationFAB.setVisibility(View.GONE);
         } else if (v == dialog_rejectBN) {
@@ -607,7 +621,15 @@ public class MapFragment extends Fragment implements OnMapReadyCallback, View.On
             arriveRequestMethod();
         } else if (v == dialog_enterAmountBN) {
             validateAmount();
+        } else if (v == dialog_doneBN) {
+            saveRating();
         }
+    }
+
+    private void callMethod() {
+        Intent callIntent = new Intent(Intent.ACTION_CALL);
+        callIntent.setData(Uri.parse("tel:" + userNumber));
+        startActivity(callIntent);
     }
 
     private void acceptRequestMethod() {
@@ -728,27 +750,6 @@ public class MapFragment extends Fragment implements OnMapReadyCallback, View.On
         dialog.show();
     }
 
-    private void validateAmount() {
-        Integer enteredAmount = Integer.valueOf(dialog_amountET.getText().toString());
-        Integer totalAmount = Integer.valueOf(completedDataSnapshot.child("totalFare").getValue(Long.class).toString());
-        if (enteredAmount.intValue() != 0) {
-            if (enteredAmount.intValue() != totalAmount.intValue()) {
-                if (enteredAmount.intValue() > totalAmount.intValue()) {
-                    utilityClass.enableEditTextError(dialog_amountTIL, "Amount can not greater than Rs. '" + totalAmount + "'");
-                } else if (enteredAmount.intValue() < totalAmount.intValue()) {
-                    utilityClass.enableEditTextError(dialog_amountTIL, "Amount can not less than Rs. '" + totalAmount + "'");
-                }
-                utilityClass.animateView(dialog_amountTIL);
-            } else {
-                saveDriverHistory();
-            }
-        } else {
-            utilityClass.enableEditTextError(dialog_amountTIL, "Amount can not be '0'");
-            utilityClass.animateView(dialog_amountTIL);
-        }
-    }
-
-
     private void showCancelDialog() {
         AlertDialog.Builder builder = new AlertDialog.Builder(activity);
         builder.setTitle("CANCEL");
@@ -772,15 +773,35 @@ public class MapFragment extends Fragment implements OnMapReadyCallback, View.On
         dialog.show();
     }
 
+    private void validateAmount() {
+        Integer enteredAmount = Integer.valueOf(dialog_amountET.getText().toString());
+        Integer totalAmount = Integer.valueOf(completedDataSnapshot.child("totalFare").getValue(Long.class).toString());
+        if (enteredAmount.intValue() != 0) {
+            if (enteredAmount.intValue() != totalAmount.intValue()) {
+                if (enteredAmount.intValue() > totalAmount.intValue()) {
+                    utilityClass.enableEditTextError(dialog_amountTIL, "Amount can not greater than Rs. '" + totalAmount + "'");
+                } else if (enteredAmount.intValue() < totalAmount.intValue()) {
+                    utilityClass.enableEditTextError(dialog_amountTIL, "Amount can not less than Rs. '" + totalAmount + "'");
+                }
+                utilityClass.animateView(dialog_amountTIL);
+            } else {
+                saveDriverHistory();
+            }
+        } else {
+            utilityClass.enableEditTextError(dialog_amountTIL, "Amount can not be '0'");
+            utilityClass.animateView(dialog_amountTIL);
+        }
+    }
+
     private void saveDriverHistory() {
         progressDialog.show();
-        RequestModel requestModel = completedDataSnapshot.getValue(RequestModel.class);
+        final RequestModel requestModel = completedDataSnapshot.getValue(RequestModel.class);
         HistoryModel historyModel = new HistoryModel(
                 requestModel.pickUpLocation,
                 requestModel.dropOffLocation,
                 requestModel.furnitureModelList,
                 requestModel.cargoTypeModel,
-                completedDataSnapshot.child("userModel").getValue(UserModel.class),
+                requestModel.userModel,
                 requestModel.workersQty,
                 requestModel.floorsQty,
                 requestModel.totalFare,
@@ -792,11 +813,12 @@ public class MapFragment extends Fragment implements OnMapReadyCallback, View.On
                     @Override
                     public void onSuccess(DocumentReference documentReference) {
                         clearRequest();
-                        onMapReady(mMap);
                         historyDocId = documentReference.getId();
-                        Log.e(TAG, "onSuccess: " + historyDocId);
+                        utilityClass.putValueInSharedPreference("historyDocId", historyDocId);
+                        utilityClass.putValueInSharedPreference("userName", requestModel.userModel.getName());
                         enterAmountDialog.dismiss();
                         progressDialog.dismiss();
+                        showRatingDialog(requestModel.userModel.getName());
                     }
                 })
                 .addOnFailureListener(new OnFailureListener() {
@@ -809,13 +831,105 @@ public class MapFragment extends Fragment implements OnMapReadyCallback, View.On
                 });
     }
 
+    private void showRatingDialog(String name) {
+        AlertDialog.Builder builder = new AlertDialog.Builder(activity);
+        LayoutInflater inflater = this.getLayoutInflater();
+        View dialogView = inflater.inflate(R.layout.dialog_rating, null);
+        builder.setView(dialogView);
+
+        bindRatingDialogControls(dialogView, name);
+        bindRatingDialogListeners();
+
+        ratingDialog = builder.create();
+        ratingDialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        ratingDialog.setCanceledOnTouchOutside(false);
+        ratingDialog.setCancelable(false);
+        ratingDialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        ratingDialog.show();
+    }
+
+    private void bindRatingDialogControls(View dialogView, String name) {
+        dialog_titleTV = dialogView.findViewById(R.id.dialog_titleTV);
+        dialog_doneBN = dialogView.findViewById(R.id.dialog_doneBN);
+        dialog_ratingRB = dialogView.findViewById(R.id.dialog_ratingRB);
+        dialog_titleTV.setText("How was your experience with " + name + "?");
+    }
+
+    private void bindRatingDialogListeners() {
+        dialog_doneBN.setOnClickListener(this);
+    }
+
+    private void saveRating() {
+        final Integer rating = Math.round(dialog_ratingRB.getRating());
+        if (rating.intValue() == 0) {
+            utilityClass.animateDialog(ratingDialog);
+            Toast.makeText(activity, "Please rate.", Toast.LENGTH_SHORT).show();
+        } else {
+            progressDialog.show();
+            Map<String, Object> rideData = new HashMap<>();
+            rideData.put("rating", rating);
+            firebaseDB.collection("Drivers").document(driverModel.getDocID()).collection("History").document(historyDocId)
+                    .set(rideData, SetOptions.merge())
+                    .addOnSuccessListener(new OnSuccessListener<Void>() {
+                        @Override
+                        public void onSuccess(Void aVoid) {
+                            final Long totalRating = driverModel.getRating() + rating;
+                            final Long totalRides = driverModel.getRides() + 1;
+                            Map<String, Object> userData = new HashMap<>();
+                            userData.put("rating", totalRating);
+                            userData.put("rides", totalRides);
+                            firebaseDB.collection("Drivers").document(driverModel.getDocID())
+                                    .set(userData, SetOptions.merge())
+                                    .addOnSuccessListener(new OnSuccessListener<Void>() {
+                                        @Override
+                                        public void onSuccess(Void aVoid) {
+                                            driverModel.setRating(totalRating);
+                                            driverModel.setRides(totalRides);
+                                            Gson gson = new Gson();
+                                            String userJson = gson.toJson(driverModel);
+                                            utilityClass.putValueInSharedPreference("userJson", userJson);
+                                            historyDocId = null;
+                                            utilityClass.putValueInSharedPreference("historyDocId", historyDocId);
+                                            utilityClass.putValueInSharedPreference("driverName", null);
+                                            progressDialog.dismiss();
+                                            ratingDialog.dismiss();
+                                            onMapReady(mMap);
+                                        }
+                                    })
+                                    .addOnFailureListener(new OnFailureListener() {
+                                        @Override
+                                        public void onFailure(@NonNull Exception e) {
+                                            Log.e(TAG, "saveRating: onFailure: " + e);
+                                            Toast.makeText(activity, "" + e.getMessage(), Toast.LENGTH_SHORT).show();
+                                            progressDialog.dismiss();
+                                        }
+                                    });
+
+                        }
+                    })
+                    .addOnFailureListener(new OnFailureListener() {
+                        @Override
+                        public void onFailure(@NonNull Exception e) {
+                            Log.e(TAG, "saveRating: onFailure: " + e);
+                            Toast.makeText(activity, "" + e.getMessage(), Toast.LENGTH_SHORT).show();
+                            progressDialog.dismiss();
+                        }
+                    });
+        }
+    }
+
     @Override
     public void onStop() {
         super.onStop();
-        if (allPendingRequestsListener != null) {
-            firebaseRTDB.child("Request").removeEventListener(allPendingRequestsListener);
-        } if (acceptedRequestListener != null) {
-            firebaseRTDB.child("Request").removeEventListener(acceptedRequestListener);
+        try {
+            if (allPendingRequestsListener != null) {
+                firebaseRTDB.child("Request").removeEventListener(allPendingRequestsListener);
+            }
+            if (acceptedRequestListener != null) {
+                firebaseRTDB.child("Request").child(requestID).removeEventListener(acceptedRequestListener);
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "onStop: " + e);
         }
     }
 }

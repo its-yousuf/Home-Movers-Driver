@@ -9,7 +9,7 @@ public class HistoryModel implements Serializable {
     private List<FurnitureModel> furnitureModelList;
     private CargoTypeModel cargoTypeModel;
     private UserModel userModel;
-    private Long workersQty, floorsQty, totalFare;
+    private Long workersQty, floorsQty, totalFare, rating;
     private String requestDateTime;
 
     public HistoryModel() {
@@ -25,6 +25,23 @@ public class HistoryModel implements Serializable {
         this.floorsQty = floorsQty;
         this.totalFare = totalFare;
         this.requestDateTime = requestDateTime;
+    }
+
+    public HistoryModel(PickUpLocation pickUpLocation, DropOffLocation dropOffLocation, List<FurnitureModel> furnitureModelList, CargoTypeModel cargoTypeModel, UserModel userModel, Long workersQty, Long floorsQty, Long totalFare, Long rating, String requestDateTime) {
+        this.pickUpLocation = pickUpLocation;
+        this.dropOffLocation = dropOffLocation;
+        this.furnitureModelList = furnitureModelList;
+        this.cargoTypeModel = cargoTypeModel;
+        this.userModel = userModel;
+        this.workersQty = workersQty;
+        this.floorsQty = floorsQty;
+        this.totalFare = totalFare;
+        this.rating = rating;
+        this.requestDateTime = requestDateTime;
+    }
+
+    public Long getRating() {
+        return rating;
     }
 
     public PickUpLocation getPickUpLocation() {

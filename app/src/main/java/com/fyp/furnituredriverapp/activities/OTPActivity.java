@@ -3,6 +3,7 @@ package com.fyp.furnituredriverapp.activities;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.AppCompatImageView;
 
 import android.app.Activity;
 import android.content.Intent;
@@ -16,6 +17,7 @@ import android.view.View;
 import android.widget.RelativeLayout;
 import android.widget.Toast;
 
+import com.bumptech.glide.Glide;
 import com.chaos.view.PinView;
 import com.fyp.furnituredriverapp.R;
 import com.fyp.furnituredriverapp.classess.UtilityClass;
@@ -55,6 +57,7 @@ public class OTPActivity extends AppCompatActivity implements View.OnClickListen
     private FloatingActionButton backFAB;
     private PinView codePV;
     private RelativeLayout mainRL;
+    private AppCompatImageView backgroundIV;
     // Firebase variables
     private FirebaseAuth firebaseAuth;
     private String firebaseVerifId;
@@ -111,6 +114,9 @@ public class OTPActivity extends AppCompatActivity implements View.OnClickListen
         backFAB = findViewById(R.id.backFAB);
         codePV = findViewById(R.id.otpCodePV);
         mainRL = findViewById(R.id.mainRL);
+        backgroundIV = findViewById(R.id.backgroundIV);
+
+        Glide.with(activity).load(R.drawable.app_background).into(backgroundIV);
     }
 
     private void bindListeners() {
@@ -162,13 +168,7 @@ public class OTPActivity extends AppCompatActivity implements View.OnClickListen
                     public void onComplete(Task<AuthResult> task) {
                         if (task.isSuccessful()) {
                             if (activityName.equalsIgnoreCase(LoginTAG)) {
-                                Gson gson = new Gson();
-                                String driverJson = gson.toJson(driverModel);
-                                utilityClass.putValueInSharedPreference("driverJson", driverJson);
-                                finishAffinity();
-                                startActivity(new Intent(activity, MainActivity.class));
-                                overridePendingTransition(R.anim.slide_in_left, R.anim.slide_out_left);
-                                progressDialog.dismiss();
+                                loginDriver();
                             } else if (activityName.equalsIgnoreCase(SignupTAG)) {
                                 saveDriver();
                             } else if (activityName.equalsIgnoreCase(ProfileTAG)) {
@@ -180,6 +180,16 @@ public class OTPActivity extends AppCompatActivity implements View.OnClickListen
                         }
                     }
                 });
+    }
+
+    private void loginDriver() {
+        Gson gson = new Gson();
+        String driverJson = gson.toJson(driverModel);
+        utilityClass.putValueInSharedPreference("driverJson", driverJson);
+        finishAffinity();
+        startActivity(new Intent(activity, MainActivity.class));
+        overridePendingTransition(R.anim.slide_in_left, R.anim.slide_out_left);
+        progressDialog.dismiss();
     }
 
     private void saveDriver() {
