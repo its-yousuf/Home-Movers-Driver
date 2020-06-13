@@ -932,4 +932,14 @@ public class MapFragment extends Fragment implements OnMapReadyCallback, View.On
             Log.e(TAG, "onStop: " + e);
         }
     }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        try {
+            firebaseRTDB.child("Request").child(requestID).addValueEventListener(acceptedRequestListener);
+        } catch (Exception e){
+            Log.e(TAG, "onResume: " + e);
+        }
+    }
 }
